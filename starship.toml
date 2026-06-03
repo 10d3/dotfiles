@@ -1,0 +1,77 @@
+# Get editor completions based on the config schema
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# --- Global Configurations ──────────────────────────────
+# Global variables must be defined at the top before any bracketed headers
+palette = "catppuccin_mocha"
+
+# --- Character (The Arrow) ──────────────────────────────
+[character]
+success_symbol = "[󰄛](bold mauve) "
+error_symbol = "[󰄛](bold red) "
+
+# --- User (Where your name shows) ───────────────────────
+[username]
+show_always = true
+style_user = "bold lavender"
+format = "[$user]($style) "
+
+# --- Hostname ───────────────────────────────────────────
+[hostname]
+ssh_only = false
+style = "bold blue"
+format = "on [$hostname]($style) "
+
+# --- Directory ──────────────────────────────────────────
+[directory]
+style = "bold pink"
+truncation_length = 3
+truncation_symbol = "…/"
+
+# --- Git Branch ─────────────────────────────────────────
+[git_branch]
+symbol = " "
+style = "bold mauve"
+format = "on [$symbol$branch]($style) "
+
+# --- Git Status ---
+[git_status]
+style = "bold red"
+# Fixed format string:
+format = "([$all_status$ahead_behind]($style)) "
+conflicted = "󰞇 "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "󰹹 "
+up_to_date = "󰄬 "
+untracked = "󰇘 "
+stashed = "󰏗 "
+modified = "󰏫 "
+staged = "󰐗 "
+renamed = "󰑕 "
+deleted = "󰗨 "
+# --- Toolchains ─────────────────────────────────────────
+[nodejs]
+symbol = "󰎙 "
+style = "bold green"
+format = "via [$symbol($version )]($style)"
+
+[rust]
+symbol = "󱘗 "
+style = "bold orange"
+format = "via [$symbol($version )]($style)"
+
+[golang]
+symbol = "󰟓 "
+style = "bold blue"
+format = "via [$symbol($version )]($style)"
+
+# --- Unified Palette Definition ─────────────────────────
+[palettes.catppuccin_mocha]
+mauve    = "#cba6f7"
+lavender = "#b4befe"
+red      = "#f38ba8"
+blue     = "#89b4fa"
+pink     = "#f5c2e7"
+green    = "#a6e3a1"
+orange   = "#fab387"
