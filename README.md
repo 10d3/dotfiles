@@ -12,6 +12,13 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
    <img src="look/1.jpg" alt="rice-1" width="320" />
    <img src="look/2.jpg" alt="rice-2" width="320" />
    <img src="look/3.jpg" alt="rice-3" width="320" />
+ <img src="look/4.jpg" alt="rice-4" width="320" />
+ <img src="look/5.jpg" alt="rice-5" width="320" />
+ <img src="look/6.jpg" alt="rice-6" width="320" />
+ <img src="look/7.jpg" alt="rice-7" width="320" />
+ <img src="look/8.jpg" alt="rice-8" width="320" />
+ <img src="look/9.jpg" alt="rice-9" width="320" />
+
 </p>
 
 <p align="center">
@@ -30,6 +37,7 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
 - **rofi/** — Rofi theme and launcher customizations.
 - **nvim/** — A LazyVim-based Neovim setup with local plugin and keymap tweaks in `lua/config/`.
 - **opencode/** — OpenCode/OpenAgent configs for AI tooling and custom skills.
+- quickshell/ - Quickshell bar widget
 
 **Usage (quick start)**
 

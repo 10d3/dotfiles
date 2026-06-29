@@ -1,0 +1,18 @@
+singleton Theme 1.0 Theme.qml
+VolumePanel 1.0 VolumePanel.qml
+ClockWidget 1.0 ClockWidget.qml
+WifiWidget 1.0 WifiWidget.qml
+PomodoroPanel 1.0 PomodoroPanel.qml
+VolumeWidget 1.0 VolumeWidget.qml
+WifiPanel 1.0 WifiPanel.qml
+shell 1.0 shell.qml
+MatIcon 1.0 MatIcon.qml
+BatteryWidget 1.0 BatteryWidget.qml
+BluetoothWidget 1.0 BluetoothWidget.qml
+BluetoothPanel 1.0 BluetoothPanel.qml
+MediaPlayerWidget 1.0 MediaPlayerWidget.qml
+MainPanelView 1.0 MainPanelView.qml
+WorkspacesWidget 1.0 WorkspacesWidget.qml
+Bar 1.0 Bar.qml
+SchedulePanel 1.0 SchedulePanel.qml
+BrightnessPanel 1.0 BrightnessPanel.qml
