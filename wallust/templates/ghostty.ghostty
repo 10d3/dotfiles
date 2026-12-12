@@ -1,0 +1,46 @@
+# ── wallust template for Ghostty ──────────────────────────
+# Slot mapping: see ~/.config/wallust/SLOT-MAP.md
+# ──────────────────────────────────────────────────────────
+
+# Appearance
+font-family = "JetBrainsMono Nerd Font"
+font-size = 11
+font-feature = -calt, -liga
+
+# Colors (from wallust)
+background = {{background}}
+foreground = {{color7}}
+cursor-color = {{color3}}
+
+palette = 0={{color0}}
+palette = 1={{color1}}
+palette = 2={{color2}}
+palette = 3={{color3}}
+palette = 4={{color4}}
+palette = 5={{color5}}
+palette = 6={{color6}}
+palette = 7={{color7}}
+palette = 8={{color8}}
+palette = 9={{color1}}
+palette = 10={{color2}}
+palette = 11={{color11}}
+palette = 12={{color4}}
+palette = 13={{color13}}
+palette = 14={{color14}}
+palette = 15={{color15}}
+
+# Window Styling
+window-decoration = false
+window-padding-x = 12
+window-padding-y = 6
+
+# Transparency & Frost Effect
+background-opacity = 0.85
+background-blur = true
+
+# Cursor
+cursor-style = block
+cursor-style-blink = true
+
+# Copy on select
+copy-on-select = true

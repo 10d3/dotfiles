@@ -1,0 +1,273 @@
+/* ── macOS-style SwayNC ────────────────────────────────────
+   Frosted-glass, neutral-grey cards inspired by macOS
+   Notification Center. Colors are FIXED on purpose so the look
+   survives theme changes (no wallust placeholders).
+   Real blur behind the cards comes from Hyprland layer rules:
+     layerrule = blur, swaync-notification-window
+     layerrule = blur, swaync-control-center
+   ───────────────────────────────────────────────────────── */
+
+/* ── palette (macOS dark) ─────────────────────────────────── */
+@define-color card        rgba(28, 28, 32, 0.72);   /* frosted card */
+@define-color card-hover  rgba(40, 40, 46, 0.86);
+@define-color cc-bg       rgba(24, 24, 27, 0.70);   /* control center */
+@define-color hairline    rgba(255, 255, 255, 0.07);/* 1px border */
+@define-color title       #FFFFFF;
+@define-color body        rgba(235, 235, 245, 0.72);
+@define-color meta        rgba(235, 235, 245, 0.42);/* time / app name */
+@define-color pill        rgba(255, 255, 255, 0.12);/* buttons */
+@define-color pill-hover  rgba(255, 255, 255, 0.22);
+@define-color critical    #FF453A;                  /* macOS red */
+@define-color shadow      rgba(0, 0, 0, 0.45);
+
+/* Use a mac-ish sans stack; falls back cleanly. */
+* {
+  font-family: "SF Pro Text", "SF Pro Display", "Inter",
+               "Cantarell", "Noto Sans", sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   Notification Center / control center panel
+   ------------------------------------------------------------------------- */
+.control-center {
+  background: @cc-bg;
+  border-radius: 20px;
+  border: 1px solid @hairline;
+  box-shadow: 0 18px 50px @shadow;
+  margin: 10px;
+  padding: 6px;
+}
+
+.control-center-list {
+  background: transparent;
+}
+
+.control-center .title,
+.control-center .widget-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: @title;
+  padding: 12px 16px 8px 16px;
+  letter-spacing: 0.2px;
+  border-bottom: 1px solid @hairline;
+}
+
+.control-center .title-bar {
+  background: transparent;
+  padding: 0;
+}
+
+/* Clear-all + DND text buttons */
+.control-center .clear-button,
+.control-center .dnd-button {
+  background: @pill;
+  border-radius: 10px;
+  color: @title;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 12px;
+  margin: 6px 8px 2px 8px;
+  transition: background 0.15s ease;
+}
+
+.control-center .clear-button:hover,
+.control-center .dnd-button:hover {
+  background: @pill-hover;
+}
+
+/* ---------------------------------------------------------------------------
+   Individual notification cards
+   ------------------------------------------------------------------------- */
+.notification-row {
+  outline: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+/* SwayNC wraps each card in an extra background layer — blank it so the
+   card stays single-boxed (libadwaita otherwise draws a second rectangle).
+   NOTE: needs the two-class selector to beat libadwaita's own rule. */
+.notification-row .notification-background,
+.notification .notification-background {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notification {
+  background: @card;
+  border-radius: 16px;
+  border: 1px solid @hairline;
+  /* keep this tight — a large soft shadow reads as a second card in GTK */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+  margin: 8px 12px;
+  padding: 14px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.notification:hover {
+  background: @card-hover;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.notification-content {
+  padding: 0;
+  background: transparent;
+}
+
+/* App icon (macOS shows a rounded squircle) */
+.notification image,
+.notification .icon {
+  border-radius: 9px;
+  -gtk-icon-size: 38px;
+}
+
+/* App name (small, above the title) */
+.notification .app-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: @meta;
+  margin-bottom: 2px;
+}
+
+/* Title */
+.notification .summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: @title;
+  margin-bottom: 2px;
+}
+
+/* Body */
+.notification .body {
+  font-size: 13px;
+  color: @body;
+  line-height: 1.38;
+  margin-bottom: 2px;
+}
+
+/* Timestamp */
+.notification .time {
+  font-size: 11px;
+  color: @meta;
+  margin-top: 4px;
+}
+
+/* Close button (hover-only feel; macOS keeps it subtle) */
+.notification .close-button {
+  background: transparent;
+  border-radius: 12px;
+  border: none;
+  color: @meta;
+  font-size: 14px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.notification .close-button:hover {
+  background: @critical;
+  color: #FFFFFF;
+}
+
+/* Kill libadwaita's default button surface so cards stay single-boxed */
+.notification-default-action,
+.notification-action,
+.notification button {
+  background: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+/* Action buttons (macOS: translucent grey pills) */
+.notification .action-button {
+  background: @pill;
+  border-radius: 9px;
+  border: none;
+  color: @title;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 12px;
+  margin: 8px 4px 0 0;
+  transition: background 0.15s ease;
+}
+
+.notification .action-button:hover {
+  background: @pill-hover;
+}
+
+/* ---------------------------------------------------------------------------
+   Urgency — macOS keeps it monochrome with a red hairline for critical
+   ------------------------------------------------------------------------- */
+.notification.critical {
+  border: 1px solid rgba(255, 69, 58, 0.45);
+}
+
+.notification.critical .summary {
+  color: @title;
+}
+
+.notification.low {
+  background: rgba(24, 24, 27, 0.60);
+}
+
+/* ---------------------------------------------------------------------------
+   Grouped notifications
+   ------------------------------------------------------------------------- */
+.notification-group {
+  margin: 8px 12px;
+  background: @card;
+  border-radius: 16px;
+  border: 1px solid @hairline;
+  overflow: hidden;
+}
+
+.notification-group .notification-group-header {
+  background: transparent;
+  border-bottom: 1px solid @hairline;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 12px;
+  color: @title;
+}
+
+.notification-group .notification-group-header:hover {
+  background: @pill;
+}
+
+/* ---------------------------------------------------------------------------
+   Do Not Disturb badge
+   ------------------------------------------------------------------------- */
+.dnd-status {
+  background: @pill;
+  color: @title;
+  border-radius: 10px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   Scrollbar
+   ------------------------------------------------------------------------- */
+*::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.30);
+}

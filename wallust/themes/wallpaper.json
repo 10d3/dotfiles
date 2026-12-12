@@ -1,0 +1,26 @@
+{
+  "name": "Wallpaper",
+  "special": {
+    "background": "#24282a",
+    "foreground": "#f3f3d5",
+    "cursor": "#82b09e"
+  },
+  "colors": {
+    "color0": "#494e50",
+    "color1": "#433c1b",
+    "color2": "#116e66",
+    "color3": "#8c8554",
+    "color4": "#778ea1",
+    "color5": "#64b495",
+    "color6": "#dedc87",
+    "color7": "#e6e5bb",
+    "color8": "#a1a083",
+    "color9": "#433c1b",
+    "color10": "#116e66",
+    "color11": "#8c8554",
+    "color12": "#778ea1",
+    "color13": "#64b495",
+    "color14": "#dedc87",
+    "color15": "#e6e5bb"
+  }
+}

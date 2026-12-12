@@ -1,0 +1,39 @@
+# Wallust config — centralized theming for all dotfiles
+# Usage:
+#   wallust cs -f pywal ~/.config/wallust/themes/golden-hour.json
+# Then: ~/.config/wallust/apply.sh golden-hour
+
+palette = "dark16"
+
+[templates]
+# Waybar
+waybar.template = "waybar.css"
+waybar.target    = "~/.config/waybar/style.css"
+
+# Hyprland
+hyprland.template = "hyprland.lua"
+hyprland.target    = "~/.config/hypr/hyprland.lua"
+
+# Kitty
+kitty.template = "kitty.conf"
+kitty.target    = "~/.config/kitty/kitty.conf"
+
+# SwayNC (notification daemon)
+swaync.template = "swaync.css"
+swaync.target    = "~/.config/swaync/style.css"
+
+# Hyprlock (lock screen)
+hyprlock.template = "hyprlock.conf"
+hyprlock.target    = "~/.config/hypr/hyprlock.conf"
+
+# Ghostty (terminal)
+ghostty.template = "ghostty.ghostty"
+ghostty.target    = "~/.config/ghostty/config.ghostty"
+
+# htop (system monitor)
+htop.template = "htoprc"
+htop.target    = "~/.config/htop/htoprc"
+
+# Quickshell bar — watched live by Theme.qml
+quickshell.template = "quickshell.json"
+quickshell.target    = "~/.cache/wallust/quickshell-palette.json"
