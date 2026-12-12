@@ -1,0 +1,21 @@
+# ── secrets ───────────────────────────────────────────────
+# Never commit environment files / API keys.
+quickshell/relay.env
+*.env
+.env
+.env.*
+
+# ── deps / build junk ─────────────────────────────────────
+node_modules/
+.superpowers/
+__pycache__/
+*.pyc
+
+# ── editor / OS cruft ─────────────────────────────────────
+*.swp
+*~
+.DS_Store
+
+# ── generated backups ─────────────────────────────────────
+*.backup-*
+*.bak
