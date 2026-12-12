@@ -1,6 +1,6 @@
 -- ── wallust template for Hyprland ────────────────────────
 -- Slot mapping: see templates/waybar.css header
--- Colors used: 140,133,84 (yellow), 73,78,80 (crust)
+-- Colors used: 109,150,242 (yellow), 60,60,63 (crust)
 -- Run: wallust theme ~/.config/wallust/themes/golden-hour.json
 --       then ~/.config/wallust/apply.sh
 -- ──────────────────────────────────────────────────────────
@@ -48,9 +48,7 @@ local themeSwitcher = "~/.config/wallust/rofi-theme.sh"
 hl.on("hyprland.start", function()
   hl.exec_cmd("quickshell")
   hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
-  hl.exec_cmd("hyprpaper")
-  -- hl.exec_cmd("swaync")
-  -- hl.exec_cmd("env DRI_PRIME=0000:06:00.0 __GLX_VENDOR_LIBRARY_NAME=mesa swaync")
+  -- awww-daemon runs as a systemd --user service (auto-restarts + re-applies wallpaper)
   hl.exec_cmd("hypridle")
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Amber 24")
   hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
@@ -69,8 +67,8 @@ hl.config({
     gaps_out    = 5,
     border_size = 1,
     col         = {
-      active_border   = { colors = { "rgba(140,133,84, 1)", "rgba(140,133,84, 1)" }, angle = 45 },
-      inactive_border = "rgba(73,78,80, 0.67)",
+      active_border   = { colors = { "rgba(109,150,242, 1)", "rgba(109,150,242, 1)" }, angle = 45 },
+      inactive_border = "rgba(60,60,63, 0.67)",
     },
     layout      = "dwindle",
   },
@@ -103,21 +101,6 @@ hl.window_rule({
   rounding = 0,
 })
 
--- Frosted-glass blur for SwayNC notifications + control center (macOS look)
-hl.layer_rule({
-  name = "swaync-notification-blur",
-  match = { namespace = "swaync-notification-window" },
-  blur = true,
-  ignore_alpha = 0.3,
-})
-
-hl.layer_rule({
-  name = "swaync-control-center-blur",
-  match = { namespace = "swaync-control-center" },
-  blur = true,
-  ignore_alpha = 0.3,
-})
-
 hl.layer_rule({
   name = "quickshell-bar-blur",
   match = { namespace = "quickshell:bar" },
@@ -143,13 +126,16 @@ hl.bind(mainMod .. " + SHIFT + F9", hl.dsp.exec_cmd("hyprctl keyword monitor 'eD
 -- ── Core Binds ─────────────────────────────────────────
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
+
+-- Notification center (quickshell drawer)
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call notifications toggle"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(themeSwitcher))
 
 -- Re-apply the current wallust theme (handy after editing a template)
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/wallust/apply.sh"))
 
 -- Wallpaper picker: sets the image AND derives the wallust palette from it
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/wallust/wallpaper.sh"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/wallpaper-picker/scripts/open_picker.sh"))
 
 -- Switch look/profile (palette + style + Hyprland) without changing wallpaper
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/wallust/profile-switch.sh"))

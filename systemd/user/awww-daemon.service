@@ -1,0 +1,16 @@
+[Unit]
+Description=awww wallpaper daemon
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/awww-daemon
+# Re-apply the last wallpaper whenever the daemon (re)starts, so killing it
+# never leaves a blank screen.
+ExecStartPost=/bin/sh -c '%h/.config/wallpaper-picker/scripts/restore_wallpaper.sh || true'
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=graphical-session.target
