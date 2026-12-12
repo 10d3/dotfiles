@@ -8,7 +8,7 @@
 #                  render's `hyprctl reload` and persists across reloads because
 #                  it lives in the config. (`hyprctl keyword` does NOT work on
 #                  the Lua config parser — it errors "use eval".)
-#   overrides/<x>  CSS injected into wallust template <x> (e.g. swaync.css)
+#   overrides/<x>  CSS injected into wallust template <x> (e.g. waybar.css)
 #
 # Both hypr.lua and overrides are injected into the TEMPLATES (between markers)
 # so they survive every render and stay consistent with sync-templates.py.
