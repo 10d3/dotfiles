@@ -1,19 +1,44 @@
-/* Catppuccin Mocha Palette */
-@define-color base #1e1e2e;
-@define-color mantle #181825;
-@define-color crust #11111b;
-@define-color text #cdd6f4;
-@define-color subtext0 #a6adc8;
-@define-color surface0 #313244;
-@define-color surface1 #45475a;
+/* ── wallust template for waybar ──────────────────────────
+   Slot mapping:
+     #494E50  = crust     #11111b  (darkest bg)
+     #433C1B  = red       #f38ba8
+     #116E66  = green     #a6e3a1
+     #8C8554  = yellow    #f9af4f  (primary accent)
+     #778EA1  = blue      #89b4fa
+     #64B495  = mauve     #cba6f7
+     #DEDC87  = surface0  #DEDC87
+     #E6E5BB  = text      #cdd6f4
+     #A1A083  = surface1  #45475a
+     #433C1B  = red       #f38ba8
+     #116E66 = green     #a6e3a1
+     #8C8554 = yellow-dark #e5983c
+     #778EA1 = blue      #89b4fa
+     #64B495 = pink      #f5c2e7
+     #DEDC87 = lavender  #b4befe
+     #E6E5BB = subtext0  #a6adc8
+     #24282A = base   #1e1e2e
+     #E6E5BB = text   #cdd6f4
+   ─────────────────────────────────────────────────────── */
 
-@define-color mauve #cba6f7;
-@define-color pink #f5c2e7;
-@define-color red #f38ba8;
-@define-color green #a6e3a1;
-@define-color yellow #f9e2af;
-@define-color blue #89b4fa;
-@define-color lavender #b4befe;
+@define-color base #24282A;
+@define-color mantle #494E50;
+@define-color crust #494E50;
+@define-color surface0 #DEDC87;
+@define-color surface1 #A1A083;
+@define-color text #E6E5BB;
+@define-color subtext0 #E6E5BB;
+
+/* Primary accent – your yellow */
+@define-color yellow #8C8554;
+@define-color yellow-dark #8C8554;
+
+/* Complementary accents */
+@define-color mauve #64B495;
+@define-color pink #64B495;
+@define-color red #433C1B;
+@define-color green #116E66;
+@define-color blue #778EA1;
+@define-color lavender #DEDC87;
 
 * {
   border: none;
@@ -25,7 +50,7 @@
 
 window#waybar {
   background: rgba(30, 30, 46, 0.5);
-  /* Semi-transparent Base */
+  /* Semi‑transparent base */
   color: @text;
   border-radius: 12px;
   transition: background-color 0.5s;
@@ -55,16 +80,17 @@ tooltip label {
   background: transparent;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 0 2px;
+  /* cursor: pointer; */
   border-radius: 12px;
 }
 
+/* Active workspace – your yellow */
 #workspaces button.active {
   min-width: 50px;
-  background: @mauve;
-  /* Classic Catppuccin accent */
+  background: @yellow;
   color: @crust;
   font-weight: bold;
-  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(249, 175, 79, 0.4);
 }
 
 #workspaces button.focused {
@@ -77,75 +103,141 @@ tooltip label {
   color: @lavender;
 }
 
-/* ── Modules ───────────────────────────────────────────── */
-#clock {
-  font-weight: 800;
-  color: @crust;
-  background-color: @mauve;
-  margin: 0 10px;
-}
-
+/* ── Common module styling ─────────────────────────────── */
 #battery,
 #pulseaudio,
 #network,
 #clock,
 #user,
 #cpu,
-#clock,
 #power-profiles-daemon,
 #backlight {
-  padding: 0 10px;
+  padding: 0 12px;
   margin: 4px 2px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: bold;
+  background: @surface0;
+  color: @text;
+  transition: background 0.3s, color 0.3s;
 }
 
-#power-profiles-daemon {
-  background-color: lavender;
+/* ── Window Title (center) ─────────────────────────────── */
+#window {
+  background: @surface0;
+  color: @text;
+  padding: 0 14px;
+  margin: 4px 8px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  transition: all 0.3s ease;
+}
+
+#window:hover {
+  background: @yellow;
+  color: @crust;
+  box-shadow: 0 0 8px rgba(249, 175, 79, 0.3);
+}
+
+/* Hover: reveal a gentle yellow glow */
+#battery:hover,
+#pulseaudio:hover,
+#network:hover,
+#clock:hover,
+#user:hover,
+#cpu:hover,
+#power-profiles-daemon:hover,
+#backlight:hover {
+  background: @yellow;
   color: @crust;
 }
 
+/* ── Clock – the star of the show ──────────────────────── */
+#clock {
+  background: @yellow;
+  color: @crust;
+  font-weight: bold;
+  box-shadow: 0 0 12px rgba(249, 175, 79, 0.5);
+  /* margin: 0 8px; */
+}
+
+/* ── Power profile daemon ─────────────────────────────── */
 #power-profiles-daemon.performance {
-  background-color: @red;
-}
-
-#cpu {
-  background-color: lavender;
+  background: @red;
   color: @crust;
 }
 
-#user {
-  background-color: @mauve;
+#power-profiles-daemon.balanced {
+  background: @yellow;
   color: @crust;
 }
 
-#backlight {
-  background-color: @mauve;
+#power-profiles-daemon.power-saver {
+  background: @green;
   color: @crust;
 }
 
-#battery {
-  background-color: @green;
-  color: @crust;
-}
-
-#pulseaudio {
-  background-color: @blue;
-  color: @crust;
-}
-
-#network {
-  background-color: @lavender;
-  color: @crust;
-}
-
-/* ── Customizing for state ────────────────────────────── */
+/* ── Battery states ───────────────────────────────────── */
 #battery.charging {
-  background-color: @yellow;
+  background: @yellow;
+  color: @crust;
 }
 
 #battery.critical:not(.charging) {
-  background-color: @red;
+  background: @red;
   color: @text;
   animation: blink 0.5s steps(5, start) infinite;
+}
+
+/* ── Backlight & CPU ──────────────────────────────────── */
+#backlight {
+  background: @surface0;
+  color: @text;
+}
+
+#cpu {
+  background: @surface0;
+  color: @text;
+}
+
+/* ── Network & Audio ──────────────────────────────────── */
+#network {
+  background: @surface0;
+  color: @text;
+}
+
+#pulseaudio {
+  background: @surface0;
+  color: @text;
+}
+
+/* ── User ─────────────────────────────────────────────── */
+#user {
+  background: @surface0;
+  color: @text;
+  font-style: italic;
+}
+
+/* ── Tray ─────────────────────────────────────────────── */
+#tray {
+  background: transparent;
+  margin: 0 4px;
+}
+
+#tray>.passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray>.needs-attention {
+  -gtk-icon-effect: highlight;
+  background: @yellow;
+}
+
+/* ── Blink animation ──────────────────────────────────── */
+@keyframes blink {
+  50% {
+    background: @yellow;
+    color: @crust;
+  }
 }
