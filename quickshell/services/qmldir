@@ -1,4 +1,5 @@
 module services
 singleton Notifications 1.0 Notifications.qml
+singleton Power 1.0 Power.qml
 singleton Wifi 1.0 Wifi.qml
 singleton Weather 1.0 Weather.qml

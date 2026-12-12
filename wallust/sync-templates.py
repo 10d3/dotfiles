@@ -30,7 +30,6 @@ PAIRS = [
     ("waybar.css",      HOME / ".config/waybar/style.css"),
     ("hyprland.lua",    HOME / ".config/hypr/hyprland.lua"),
     ("kitty.conf",      HOME / ".config/kitty/kitty.conf"),
-    ("swaync.css",      HOME / ".config/swaync/style.css"),
     ("hyprlock.conf",   HOME / ".config/hypr/hyprlock.conf"),
     ("ghostty.ghostty", HOME / ".config/ghostty/config.ghostty"),
     ("htoprc",          HOME / ".config/htop/htoprc"),

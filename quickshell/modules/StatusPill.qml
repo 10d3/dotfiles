@@ -16,7 +16,7 @@ Item {
     signal clicked
 
     width: Math.ceil(barContent.implicitWidth + Theme.pad * 2)
-    readonly property int maxExpandedHeight: 700
+    readonly property int maxExpandedHeight: 820
     readonly property int expandedHeight: Math.min(maxExpandedHeight, Theme.pillHeight + Theme.padLg * 2 + statusBody.implicitHeight)
     height: open ? expandedHeight : Theme.pillHeight
     clip: true
@@ -91,6 +91,8 @@ Item {
         anchors.fill: parent
         radius: root.open ? Theme.radiusXl : height / 2
         color: Theme.surface
+        border.width: 1
+        border.color: Theme.border
     }
 
     // Clicking the collapsed pill opens the panel; tray icons keep their own clicks.

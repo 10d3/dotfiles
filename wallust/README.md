@@ -19,7 +19,7 @@ restores and exits non-zero if anything wouldn't match.
 | --- | --- |
 | `apply.sh [theme]` | render a wallust theme everywhere + hot-reload apps (`--reload-only` skips rendering) |
 | `sync-templates.py [theme]` | config → template sync, self-verifying |
-| `wallpaper.sh` | pick a wallpaper (thumbnail grid), set it, apply its profile |
+| `picker-apply.sh <img>` | derive + apply the palette for a wallpaper (called by the qs wallpaper picker) |
 | `profile-apply.sh <name> [img]` | apply a profile (palette + style + Hyprland) |
 | `profile-switch.sh` | rofi menu to switch profile |
 | `theme-from-image.sh <img> <out.json>` | derive a wallust theme from an image |
@@ -30,7 +30,7 @@ A profile bundles everything that makes a "look", in `profiles/<name>/`:
 
     profile.conf   PALETTE=<wallust-theme|image>   [WALLPAPER=<default image>]
     hypr.lua       Lua appended to hyprland.lua (hl.config{...}) — rounding, gaps, blur
-    overrides/<x>  CSS injected into wallust template <x> (e.g. swaync.css)
+    overrides/<x>  CSS injected into wallust template <x> (e.g. waybar.css)
 
 `hypr.lua` and `overrides/` are injected into the **templates** between markers, so
 they survive every render and stay consistent with `sync-templates.py`. Applying a
@@ -47,7 +47,8 @@ first match wins:
     blood-moon.png = minimal
     *              = auto
 
-`wallpaper.sh` resolves this automatically when you pick a wallpaper. To switch a
+The qs wallpaper picker (via `picker-apply.sh`) resolves this automatically when
+you pick a wallpaper. To switch a
 look without changing wallpaper: `profile-switch.sh` (SUPER+SHIFT+P).
 
 ### Hyprland note

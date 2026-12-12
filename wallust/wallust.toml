@@ -18,10 +18,6 @@ hyprland.target    = "~/.config/hypr/hyprland.lua"
 kitty.template = "kitty.conf"
 kitty.target    = "~/.config/kitty/kitty.conf"
 
-# SwayNC (notification daemon)
-swaync.template = "swaync.css"
-swaync.target    = "~/.config/swaync/style.css"
-
 # Hyprlock (lock screen)
 hyprlock.template = "hyprlock.conf"
 hyprlock.target    = "~/.config/hypr/hyprlock.conf"

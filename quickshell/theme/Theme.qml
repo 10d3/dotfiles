@@ -61,9 +61,25 @@ Singleton {
     readonly property color separator: Qt.rgba(text.r, text.g, text.b, 0.09)
 
     // accent
-    readonly property color accent:     palette.color3 || "#d7de64"
+    // A near-grey palette colour (from a black & white wallpaper) leaves highlights
+    // indistinguishable, so anything below this chroma falls back to a vivid hue.
+    readonly property color accent:     vivid(palette.color3, "#d7de64")
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.14)
     readonly property color accentLine: Qt.rgba(accent.r, accent.g, accent.b, 0.30)
+
+    // Colourfulness of a "#rrggbb" string: 0 (grey) .. 1 (saturated).
+    function _chroma(hex) {
+        if (typeof hex !== "string" || hex.charAt(0) !== "#" || hex.length < 7)
+            return 0;
+        const r = parseInt(hex.substr(1, 2), 16);
+        const g = parseInt(hex.substr(3, 2), 16);
+        const b = parseInt(hex.substr(5, 2), 16);
+        return (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    }
+    // Use the palette colour only when it is actually colourful.
+    function vivid(hex, fallback) {
+        return (hex && _chroma(hex) >= 0.10) ? hex : fallback;
+    }
 
     // Relative luminance (WCAG) — readable text on any filled surface.
     function _luminance(c) {
@@ -85,7 +101,7 @@ Singleton {
     readonly property color warnSoft:   Qt.rgba(249/255, 226/255, 175/255, 0.15)
 
     // action blue
-    readonly property color actionBlue:       palette.color4 || "#89b4fa"
+    readonly property color actionBlue:       vivid(palette.color4, "#89b4fa")
     readonly property color actionBlueSoft:   Qt.rgba(actionBlue.r, actionBlue.g, actionBlue.b, 0.15)
     readonly property color actionBlueText:   textOn(actionBlue)   // text/icons on a filled blue surface
 

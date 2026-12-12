@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "modules"
+import "services"
 import "theme"
 
 ShellRoot {
@@ -57,6 +58,14 @@ ShellRoot {
             target: "launcher"
             function toggle(): void {
                 panel.openPage("launcher");
+            }
+        }
+
+        // Global Super+N target: `quickshell ipc call notifications toggle`
+        IpcHandler {
+            target: "notifications"
+            function toggle(): void {
+                panel.openPage("notifications");
             }
         }
 
@@ -150,7 +159,7 @@ ShellRoot {
             x: notifSlot.x
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 4
-            onClicked: panel.openPage("palette")
+            onClicked: panel.openPage(Notifications.count > 0 ? "notifications" : "palette")
             onCloseRequested: panel.notifOpen = false
         }
 

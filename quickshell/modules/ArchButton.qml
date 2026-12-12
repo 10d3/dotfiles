@@ -10,6 +10,8 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     radius: height / 2
     color: hover.hovered ? Theme.hover : Theme.surface
+    border.width: 1
+    border.color: Theme.border
 
     Behavior on color {
         ColorAnimation {

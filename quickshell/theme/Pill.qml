@@ -11,7 +11,8 @@ Rectangle {
     radius: height / 2
 
     color: Theme.surface
-    border.width: 0
+    border.width: 1
+    border.color: Theme.border
 
     Item {
         id: inner

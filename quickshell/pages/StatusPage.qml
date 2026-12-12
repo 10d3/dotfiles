@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Services.UPower
 import "../theme"
 import "../services"
 
@@ -15,8 +14,6 @@ ColumnLayout {
     }
 
     readonly property int todayDay: clock.date.getDate()
-    readonly property bool powerSaver: PowerProfiles.profile === PowerProfile.PowerSaver
-    readonly property string profileLabel: powerSaver ? "Power saver" : PowerProfiles.profile === PowerProfile.Performance ? "Performance" : "Balanced"
 
     function dayAt(index) {
         const first = new Date(clock.date.getFullYear(), clock.date.getMonth(), 1).getDay();
@@ -24,10 +21,6 @@ ColumnLayout {
         const day = index - offset + 1;
         const days = new Date(clock.date.getFullYear(), clock.date.getMonth() + 1, 0).getDate();
         return day >= 1 && day <= days ? day : 0;
-    }
-
-    function togglePowerSaver() {
-        PowerProfiles.profile = powerSaver ? PowerProfile.Balanced : PowerProfile.PowerSaver;
     }
 
     // calendar
@@ -267,87 +260,105 @@ ColumnLayout {
         }
     }
 
-    // battery saver toggle
+    // power mode
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 64
+        implicitHeight: powerCol.implicitHeight + 24
         radius: Theme.radiusLg
         color: Theme.elev1
         border.width: 1
         border.color: Theme.border
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 12
+        ColumnLayout {
+            id: powerCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 12
+            spacing: 10
 
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: "battery_charging_full"
-                color: Theme.accent
-                font.family: "Material Symbols Rounded"
-                font.pixelSize: 24
-                font.features: ({
-                        "liga": 1
-                    })
-            }
-
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 2
 
                 Text {
-                    text: "Battery saver"
+                    Layout.fillWidth: true
+                    text: "Power mode"
                     color: Theme.text
                     font.pixelSize: Theme.fontHeading
                     font.family: Theme.fontFamily
-                    font.weight: Theme.weightMedium
+                    font.weight: Theme.weightDemiBold
                 }
 
                 Text {
-                    text: root.profileLabel + " profile"
+                    visible: Power.available.length > 0
+                    text: Power.available.length + " profiles"
                     color: Theme.muted
                     font.pixelSize: Theme.fontCaption
                     font.family: Theme.fontFamily
                 }
             }
 
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 44
-                implicitHeight: 24
-                radius: 12
-                color: root.powerSaver ? Theme.accent : Theme.track
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
 
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.animFast
-                    }
-                }
+                Repeater {
+                    model: [
+                        { label: "Performance", icon: "rocket_launch", mode: "performance" },
+                        { label: "Balanced", icon: "balance", mode: "balanced" },
+                        { label: "Power saver", icon: "eco", mode: "power-saver" }
+                    ]
 
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    y: 2
-                    x: root.powerSaver ? parent.width - width - 2 : 2
-                    color: root.powerSaver ? Theme.accentText : Theme.muted
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool current: Power.profile === modelData.mode
+                        // Performance is not offered on every device; grey it out otherwise.
+                        readonly property bool usable: modelData.mode !== "performance" || Power.available.indexOf("performance") !== -1
 
-                    Behavior on x {
-                        NumberAnimation {
-                            duration: Theme.animFast
+                        Layout.fillWidth: true
+                        implicitHeight: 58
+                        radius: Theme.radiusMd
+                        color: current ? Theme.accentSoft : hover.containsMouse ? Theme.hover : Theme.elev2
+                        border.width: 1
+                        border.color: current ? Theme.accentLine : Theme.border
+                        opacity: usable ? 1 : 0.4
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            spacing: 4
+
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: modelData.icon
+                                color: current ? Theme.accent : Theme.subtext
+                                font.family: "Material Symbols Rounded"
+                                font.features: ({ "liga": 1 })
+                                font.variableAxes: ({ "FILL": 1 })
+                                font.pixelSize: 20
+                            }
+
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: modelData.label
+                                color: current ? Theme.accent : Theme.subtext
+                                font.pixelSize: Theme.fontCaption
+                                font.family: Theme.fontFamily
+                                font.weight: current ? Theme.weightDemiBold : Theme.weightMedium
+                            }
+                        }
+
+                        MouseArea {
+                            id: hover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: usable
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Power.setProfile(modelData.mode)
                         }
                     }
                 }
             }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.togglePowerSaver()
         }
     }
 }

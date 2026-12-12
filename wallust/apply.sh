@@ -35,7 +35,6 @@ if [[ "$MODE" == "apply" ]]; then
     for t in "${HOME}/.config/waybar/style.css" \
              "${HOME}/.config/hypr/hyprland.lua" \
              "${HOME}/.config/kitty/kitty.conf" \
-             "${HOME}/.config/swaync/style.css" \
              "${HOME}/.config/hypr/hyprlock.conf" \
              "${HOME}/.config/ghostty/config.ghostty" \
              "${HOME}/.config/htop/htoprc"; do
@@ -70,15 +69,6 @@ if pgrep -x waybar &>/dev/null; then
     echo "  ✓ waybar restarted"
 else
     echo "  - waybar not running (bar = quickshell) — skipped"
-fi
-
-# SwayNC (notification daemon)
-if pgrep -x swaync &>/dev/null; then
-    swaync-client --reload-css 2>/dev/null && echo "  ✓ swaync CSS reloaded" || \
-    pkill -USR1 swaync 2>/dev/null && echo "  ✓ swaync reloaded" || \
-    echo "  - swaync signal failed (restart manually)"
-else
-    echo "  - swaync not running"
 fi
 
 # Hyprland
