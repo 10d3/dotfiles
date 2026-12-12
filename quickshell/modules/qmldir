@@ -1,0 +1,6 @@
+module modules
+ArchButton 1.0 ArchButton.qml
+StatusPill 1.0 StatusPill.qml
+NotificationPill 1.0 NotificationPill.qml
+DockPill 1.0 DockPill.qml
+QuickSettingsPill 1.0 QuickSettingsPill.qml

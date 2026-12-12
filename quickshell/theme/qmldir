@@ -1,0 +1,3 @@
+module theme
+singleton Theme 1.0 Theme.qml
+Pill 1.0 Pill.qml

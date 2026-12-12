@@ -1,39 +1,166 @@
-import Quickshell
-import Quickshell.Io // for Process
 import QtQuick
-import 'modules'
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import "modules"
+import "theme"
 
-PanelWindow {
-  anchors {
-    top: true
-    left: true
-    right: true
-  }
+ShellRoot {
+    PanelWindow {
+        id: panel
+        property bool notifOpen: false
+        property bool statusOpen: false
 
-  implicitHeight: 30
+        function openPage(page) {
+            statusOpen = false;
+            if (notifOpen && notifPill.page === page) {
+                notifOpen = false;
+                return;
+            }
+            notifPill.page = page;
+            notifOpen = true;
+            Qt.callLater(() => {
+                if (notifPill.focusContent) {
+                    notifPill.focusContent();
+                }
+                if (page === "launcher") {
+                    panel.moveCursorIntoLauncher();
+                }
+            });
+        }
 
-  Text {
-    // give the text an ID we can refer to elsewhere in the file
-    id: clock
+        // Layer-shell windows cannot claim the pointer, so ask the compositor
+        // to put it inside the launcher. Keeps hover/scroll working immediately.
+        function moveCursorIntoLauncher() {
+            if (!panel.screen || notifPill.width <= 0 || notifPill.height <= 0)
+                return;
 
-    anchors.centerIn: parent
+            const px = Math.round(panel.screen.x + panel.margins.left + notifPill.x + notifPill.width / 2);
+            const py = Math.round(panel.screen.y + panel.screen.height - panel.margins.bottom - panel.height + notifPill.y + notifPill.height / 2);
 
-    // create a process management object
-    Process {
-      // the command it will run, every argument is its own string
-      command: ["date"]
+            Quickshell.execDetached(["hyprctl", "eval",
+                "hl.dispatch(hl.dsp.cursor.move({x=" + px + ", y=" + py + "}))"]);
+        }
 
-      // run the command immediately
-      running: true
+        function toggleStatus() {
+            if (statusOpen) {
+                statusOpen = false;
+                return;
+            }
+            notifOpen = false;
+            statusOpen = true;
+        }
 
-      // process the stdout stream using a StdioCollector
-      // Use StdioCollector to retrieve the text the process sends
-      // to stdout.
-      stdout: StdioCollector {
-        // Listen for the streamFinished signal, which is sent
-        // when the process closes stdout or exits.
-        onStreamFinished: clock.text = this.text // `this` can be omitted
-      }
+        // Global Super+D target: `quickshell ipc call launcher toggle`
+        IpcHandler {
+            target: "launcher"
+            function toggle(): void {
+                panel.openPage("launcher");
+            }
+        }
+
+        // Fixed window: the pill grows inside it, so nothing ever resizes/moves.
+        implicitHeight: 960
+        // Reserve the bar only; the drawer overlays windows instead of pushing them.
+        exclusiveZone: 60
+
+        anchors {
+            bottom: true
+            left: true
+            right: true
+        }
+        margins {
+            bottom: 4
+            left: 160
+            right: 160
+        }
+        color: "transparent" // the window is invisible; only the pills draw
+
+        // Closed: only the bar row takes input. Open: the whole surface does,
+        // so a click outside the pill can close it.
+        mask: panel.notifOpen || panel.statusOpen ? null : barMask
+        // Grab the keyboard while the launcher is open so typing lands in the search field.
+        // Do not set `focusable` too: it forces OnDemand, which waits for a click.
+        WlrLayershell.keyboardFocus: panel.notifOpen && notifPill.page === "launcher"
+            ? WlrKeyboardFocus.Exclusive
+            : WlrKeyboardFocus.None
+
+        onNotifOpenChanged: {
+            if (notifOpen) {
+                Qt.callLater(() => {
+                    if (notifPill.focusContent) {
+                        notifPill.focusContent();
+                    }
+                });
+            }
+        }
+
+        Region {
+            id: barMask
+            x: 0
+            y: panel.implicitHeight - 56
+            width: panel.width
+            height: 56
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: panel.notifOpen || panel.statusOpen
+            onClicked: {
+                panel.notifOpen = false;
+                panel.statusOpen = false;
+            }
+        }
+
+        RowLayout {
+            id: barRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 56
+            spacing: Theme.gapMd
+
+            ArchButton {
+                Layout.alignment: Qt.AlignVCenter
+                onClicked: panel.openPage("launcher")
+            }
+
+            // StatusPill {}
+
+            // Slot keeps the layout spacing; the real pill is drawn above it.
+            Item {
+                id: notifSlot
+                Layout.preferredWidth: 620
+                Layout.preferredHeight: Theme.pillHeight
+            }
+
+            // spacer that pushes the right-hand pills over
+            Item {
+                Layout.fillWidth: true
+            }
+
+            // DockPill {}
+            // QuickSettingsPill {}
+        }
+
+        NotificationPill {
+            id: notifPill
+            open: panel.notifOpen
+            x: notifSlot.x
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 4
+            onClicked: panel.openPage("palette")
+            onCloseRequested: panel.notifOpen = false
+        }
+
+        StatusPill {
+            id: statusPill
+            open: panel.statusOpen
+            x: panel.width - width
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 4
+            onClicked: panel.toggleStatus()
+        }
     }
-  }
 }
