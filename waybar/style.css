@@ -1,44 +1,44 @@
 /* ── wallust template for waybar ──────────────────────────
    Slot mapping:
-     #494E50  = crust     #11111b  (darkest bg)
-     #433C1B  = red       #f38ba8
-     #116E66  = green     #a6e3a1
-     #8C8554  = yellow    #f9af4f  (primary accent)
-     #778EA1  = blue      #89b4fa
-     #64B495  = mauve     #cba6f7
-     #DEDC87  = surface0  #DEDC87
-     #E6E5BB  = text      #cdd6f4
-     #A1A083  = surface1  #45475a
-     #433C1B  = red       #f38ba8
-     #116E66 = green     #a6e3a1
-     #8C8554 = yellow-dark #e5983c
-     #778EA1 = blue      #89b4fa
-     #64B495 = pink      #f5c2e7
-     #DEDC87 = lavender  #b4befe
-     #E6E5BB = subtext0  #a6adc8
-     #24282A = base   #1e1e2e
-     #E6E5BB = text   #cdd6f4
+     #3C3C3F  = crust     #11111b  (darkest bg)
+     #A5729D  = red       #f38ba8
+     #F6414C  = green     #a6e3a1
+     #6D96F2  = yellow    #f9af4f  (primary accent)
+     #F1CA7B  = blue      #89b4fa
+     #F2D9E0  = mauve     #cba6f7
+     #C7E6E6  = surface0  #C7E6E6
+     #DBEAEA  = text      #cdd6f4
+     #99A4A4  = surface1  #45475a
+     #A5729D  = red       #f38ba8
+     #F6414C = green     #a6e3a1
+     #6D96F2 = yellow-dark #e5983c
+     #F1CA7B = blue      #89b4fa
+     #F2D9E0 = pink      #f5c2e7
+     #C7E6E6 = lavender  #b4befe
+     #DBEAEA = subtext0  #a6adc8
+     #151417 = base   #1e1e2e
+     #DBEAEA = text   #cdd6f4
    ─────────────────────────────────────────────────────── */
 
-@define-color base #24282A;
-@define-color mantle #494E50;
-@define-color crust #494E50;
-@define-color surface0 #DEDC87;
-@define-color surface1 #A1A083;
-@define-color text #E6E5BB;
-@define-color subtext0 #E6E5BB;
+@define-color base #151417;
+@define-color mantle #3C3C3F;
+@define-color crust #3C3C3F;
+@define-color surface0 #C7E6E6;
+@define-color surface1 #99A4A4;
+@define-color text #DBEAEA;
+@define-color subtext0 #DBEAEA;
 
 /* Primary accent – your yellow */
-@define-color yellow #8C8554;
-@define-color yellow-dark #8C8554;
+@define-color yellow #6D96F2;
+@define-color yellow-dark #6D96F2;
 
 /* Complementary accents */
-@define-color mauve #64B495;
-@define-color pink #64B495;
-@define-color red #433C1B;
-@define-color green #116E66;
-@define-color blue #778EA1;
-@define-color lavender #DEDC87;
+@define-color mauve #F2D9E0;
+@define-color pink #F2D9E0;
+@define-color red #A5729D;
+@define-color green #F6414C;
+@define-color blue #F1CA7B;
+@define-color lavender #C7E6E6;
 
 * {
   border: none;
