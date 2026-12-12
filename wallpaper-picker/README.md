@@ -1,5 +1,10 @@
 # QS Wallpaper Picker
 
+> **Vendored copy.** This is a local snapshot of
+> [magetsu002/qs-wallpaper-picker](https://github.com/magetsu002/qs-wallpaper-picker) by
+> **Magetsu** (MIT — see [LICENSE](LICENSE)), adapted for this dotfiles rice (wallust
+> theming, awww backend). All credit for the picker belongs to the original author.
+
 A fast, keyboard-first wallpaper picker for Hyprland, built with Quickshell.
 
 Browse local images and videos, filter by color, enjoy animated previews, and discover display-aware Wallhaven wallpapers without leaving the picker.

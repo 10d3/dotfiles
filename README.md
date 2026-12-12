@@ -38,6 +38,8 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
 - **nvim/** — A LazyVim-based Neovim setup with local plugin and keymap tweaks in `lua/config/`.
 - **opencode/** — OpenCode/OpenAgent configs for AI tooling and custom skills.
 - quickshell/ - Quickshell bar widget
+- wallpaper-picker/ - Quickshell wallpaper picker (local + Wallhaven search; vendored — see Credits)
+- wallust/ - wallust-based colour theming (palettes derived from the wallpaper)
 
 **Usage (quick start)**
 
@@ -77,6 +79,13 @@ Custom skills and agent definitions are available in the `opencode/` folder.
 - Polish Hyprland section and document key options in `hypr/hyprland.conf`.
 - Add installation scripts or a setup checklist for new machines.
 - If you have feedback or want to contribute aesthetics or fixes, open an issue or PR.
+
+**Credits**
+
+- **Wallpaper picker** — [`qs-wallpaper-picker`](https://github.com/magetsu002/qs-wallpaper-picker)
+  by **[Magetsu](https://github.com/magetsu002)** (MIT). Vendored under `wallpaper-picker/` and
+  adapted for this rice (wallust theming + awww backend); all credit for the picker goes to the
+  original author.
 
 ---
 
