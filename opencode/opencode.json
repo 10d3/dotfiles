@@ -2,9 +2,25 @@
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
     "superpowers@git+https://github.com/obra/superpowers.git",
+    "@tarquinen/opencode-dcp@latest",
     "oh-my-openagent@latest",
-    "@tarquinen/opencode-dcp@latest"
+    "@dietrichgebert/ponytail"
   ],
+  "mcp": {
+    "mobbin": {
+      "type": "remote",
+      "url": "https://api.mobbin.com/mcp",
+      "enabled": true
+    },
+    "portfolio": {
+      "type": "remote",
+      "url": "https://amherley.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer a3f89e1b4c7d0e2f5a6b8c9d0e1f2a3b4c5d6e7f8a90c1d2e3f4a5b6c7d8e9f"
+      },
+      "enabled": true
+    }
+  },
   "model": "openrouter/minimax/minimax-m2.5:free",
   "provider": {
     "openrouter": {
