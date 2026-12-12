@@ -1,43 +1,43 @@
-# Get editor completions based on the config schema
+# ~/.config/starship.toml
+
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# --- Global Configurations ──────────────────────────────
-# Global variables must be defined at the top before any bracketed headers
-palette = "catppuccin_mocha"
+# Top-level settings
+add_newline = true
 
-# --- Character (The Arrow) ──────────────────────────────
+# Global settings
+palette = "custom"
+
+# Character prompt
 [character]
 success_symbol = "[󰄛](bold mauve) "
 error_symbol = "[󰄛](bold red) "
 
-# --- User (Where your name shows) ───────────────────────
+# User & Hostname
 [username]
 show_always = true
 style_user = "bold lavender"
 format = "[$user]($style) "
 
-# --- Hostname ───────────────────────────────────────────
 [hostname]
 ssh_only = false
 style = "bold blue"
 format = "on [$hostname]($style) "
 
-# --- Directory ──────────────────────────────────────────
+# Directory
 [directory]
 style = "bold pink"
 truncation_length = 3
 truncation_symbol = "…/"
 
-# --- Git Branch ─────────────────────────────────────────
+# Git
 [git_branch]
 symbol = " "
 style = "bold mauve"
 format = "on [$symbol$branch]($style) "
 
-# --- Git Status ---
 [git_status]
 style = "bold red"
-# Fixed format string:
 format = "([$all_status$ahead_behind]($style)) "
 conflicted = "󰞇 "
 ahead = "⇡${count} "
@@ -50,7 +50,8 @@ modified = "󰏫 "
 staged = "󰐗 "
 renamed = "󰑕 "
 deleted = "󰗨 "
-# --- Toolchains ─────────────────────────────────────────
+
+# Toolchains
 [nodejs]
 symbol = "󰎙 "
 style = "bold green"
@@ -66,12 +67,38 @@ symbol = "󰟓 "
 style = "bold blue"
 format = "via [$symbol($version )]($style)"
 
-# --- Unified Palette Definition ─────────────────────────
-[palettes.catppuccin_mocha]
-mauve    = "#cba6f7"
-lavender = "#b4befe"
-red      = "#f38ba8"
-blue     = "#89b4fa"
-pink     = "#f5c2e7"
-green    = "#a6e3a1"
-orange   = "#fab387"
+# Time and duration
+[cmd_duration]
+min_time = 2
+show_milliseconds = false
+format = "took [$duration]($style) "
+
+[time]
+format = "[ $time]($style) "
+time_format = "%H:%M:%S"
+
+
+# ----- Custom Golden Palette -----
+[palettes.custom]
+mauve    = "#f9af4f"   # primary golden yellow
+lavender = "#fad6a5"   # soft light gold
+red      = "#e06c75"   # warm blush
+blue     = "#6cbdb5"   # calm teal
+pink     = "#f7a88b"   # coral peach
+green    = "#a3be8c"   # muted olive green
+orange   = "#e08e3a"   # deeper burnt orange
+
+# Prompt format
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$nodejs\
+$rust\
+$golang\
+$cmd_duration\
+$time\
+$character\
+"""
