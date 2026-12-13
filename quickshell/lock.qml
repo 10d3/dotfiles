@@ -5,11 +5,11 @@ import QtQuick
 import "modules"
 
 // the real session lock. only run this deliberately (hypridle or a keybind);
-// while developing the look use lock-test.qml - it can't lock you out.
+// use lock-test.qml while working on the look, it can't lock you out.
 //
-// the WlSessionLock object has to outlive the session: quickshell and Hyprland
-// both read its destruction as "the lockscreen died", so we never exit - we
-// flip `locked` back to false and stay alive for the next lock.
+// the WlSessionLock has to outlive the session: quickshell and Hyprland both
+// read its destruction as "the lockscreen died". so we never exit, we flip
+// locked back to false and stay alive for the next lock.
 ShellRoot {
     WlSessionLock {
         id: lock

@@ -3,13 +3,13 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import QtQuick
 
-// the lock screen itself: wallpaper, clock, subject cutout, password field.
-// used by lock-test.qml (as a window) and lock.qml (as the real session lock).
+// the lock screen surface, shared by lock-test.qml (as a window) and lock.qml
+// (as the real session lock).
 Item {
     id: root
     signal authenticated
 
-    // wallpaper + cutout for the current background, written by lock-cutout.sh
+    // image paths for the current background, written by lock-cutout.sh
     property var lockData: ({})
 
     FileView {
@@ -47,7 +47,6 @@ Item {
         Component.onCompleted: interval = 61000 - (Date.now() % 60000)
     }
 
-    // blurred background; the sharp subject cut out in front gives the depth
     Image {
         anchors.fill: parent
         source: root.lockData.blurred ? "file://" + root.lockData.blurred : root.lockData.wallpaper ? "file://" + root.lockData.wallpaper : ""
@@ -64,8 +63,8 @@ Item {
         anchors.topMargin: 180
     }
 
-    // the same wallpaper with its background removed, drawn last so the
-    // subject sits in front of the clock (depth effect)
+    // the same image with the background removed, drawn last so the subject
+    // sits in front of the clock
     Image {
         anchors.fill: parent
         source: root.lockData.cutout ? "file://" + root.lockData.cutout : ""
@@ -113,7 +112,7 @@ Item {
         id: pam
         config: "login"
 
-        // pamMessage carries no parameters - read the properties instead
+        // pamMessage carries no parameters, read the properties instead
         onPamMessage: {
             if (responseRequired)
                 pam.respond(pw.text);

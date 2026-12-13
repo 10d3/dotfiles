@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# ── Lock screen cutout ─────────────────────────────────────
-# The lock draws the wallpaper, then the same image with its background
-# removed on top, so the clock sits behind the subject (depth effect).
-# This makes that cutout for a wallpaper using rembg (a real segmenter -
-# colour-keying fails when the subject and background share a hue).
-# Usage: lock-cutout.sh <image>   (no argument: the current awww wallpaper)
-# ──────────────────────────────────────────────────────────
+# build the lock screen's images for a wallpaper: the subject cutout (via rembg,
+# since colour-keying falls apart when the subject and background share a hue)
+# and a heavily blurred copy of the whole thing. the lock draws the blur first,
+# then the cutout on top, so the clock ends up behind the subject.
+#
+# usage: lock-cutout.sh <image>   (no argument: the current awww wallpaper)
 set -euo pipefail
 
 CACHE="${HOME}/.cache/lockscreen"
@@ -24,8 +23,7 @@ if [[ ! -f "$out" ]]; then
     uvx --from "rembg[cpu,cli]" rembg i "$img" "$out" >/dev/null 2>&1 || exit 1
 fi
 
-# a small, heavily blurred copy for the background - the sharp subject in front
-# of it is what sells the depth effect
+# small and heavily blurred, so the sharp subject in front of it pops
 blur="${CACHE}/bg-${hash}.jpg"
 if [[ ! -f "$blur" ]]; then
     magick "$img" -resize 20% -blur 0x8 "$blur"

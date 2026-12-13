@@ -2,8 +2,8 @@ import Quickshell
 import QtQuick
 import "modules"
 
-// runs the lock screen as a normal window - no session lock, so it can never
-// lock you out. develop the look here, then use lock.qml for the real thing.
+// runs the lock screen as an ordinary window. no session lock, so it can't lock
+// you out. work on the look here, then use lock.qml for the real thing.
 ShellRoot {
     FloatingWindow {
         id: win

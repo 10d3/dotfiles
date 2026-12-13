@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
-# ── Lock the session ───────────────────────────────────────
-# Runs the quickshell lockscreen (lock.qml) unless one is already up. Called by
+# lock the session with the quickshell lockscreen (lock.qml). called by
 # hypridle's lock_cmd and the Super+Escape bind.
 #
-# A WlSessionLock object has to outlive the session - destroying it reads as the
-# lockscreen dying - so a running lock is reused (re-locked over IPC) instead of
-# being killed and restarted.
+# a WlSessionLock has to outlive the session (destroying it reads as the
+# lockscreen dying), so if one is already running we re-lock it over IPC
+# instead of killing and restarting it.
 #
-# The "already running?" guard lives here, not inline in hypridle.conf: a
-# `pgrep -f` pattern on the command line matches its own shell, which would make
-# the guard always succeed and the lock never start.
-# ──────────────────────────────────────────────────────────
+# the "already running" check lives here rather than inline in hypridle.conf
+# because a pgrep -f pattern on the command line matches its own shell, which
+# would make the guard always pass and the lock never start.
 set -euo pipefail
 
 pid="$(pgrep -f "quickshell -p .*lock\.qml" | head -1 || true)"

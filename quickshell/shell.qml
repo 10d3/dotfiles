@@ -69,7 +69,7 @@ ShellRoot {
             }
         }
 
-        // `quickshell ipc call status toggle` - the right-hand status panel
+        // `quickshell ipc call status toggle` for the right-hand status panel
         IpcHandler {
             target: "status"
             function toggle(): void {
