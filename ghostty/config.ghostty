@@ -8,26 +8,26 @@ font-size = 11
 font-feature = -calt, -liga
 
 # Colors (from wallust)
-background = #151417
-foreground = #DBEAEA
-cursor-color = #6D96F2
+background = #24282A
+foreground = #E6E5BB
+cursor-color = #8C8554
 
-palette = 0=#3C3C3F
-palette = 1=#A5729D
-palette = 2=#F6414C
-palette = 3=#6D96F2
-palette = 4=#F1CA7B
-palette = 5=#F2D9E0
-palette = 6=#C7E6E6
-palette = 7=#DBEAEA
-palette = 8=#99A4A4
-palette = 9=#A5729D
-palette = 10=#F6414C
-palette = 11=#6D96F2
-palette = 12=#F1CA7B
-palette = 13=#F2D9E0
-palette = 14=#C7E6E6
-palette = 15=#DBEAEA
+palette = 0=#494E50
+palette = 1=#433C1B
+palette = 2=#116E66
+palette = 3=#8C8554
+palette = 4=#778EA1
+palette = 5=#64B495
+palette = 6=#DEDC87
+palette = 7=#E6E5BB
+palette = 8=#A1A083
+palette = 9=#433C1B
+palette = 10=#116E66
+palette = 11=#8C8554
+palette = 12=#778EA1
+palette = 13=#64B495
+palette = 14=#DEDC87
+palette = 15=#E6E5BB
 
 # Window Styling
 window-decoration = false

@@ -1,26 +1,26 @@
 {
   "name": "Wallpaper",
   "special": {
-    "background": "#151417",
-    "foreground": "#ebf6f6",
-    "cursor": "#f19ca1"
+    "background": "#24282a",
+    "foreground": "#f3f3d5",
+    "cursor": "#82b09e"
   },
   "colors": {
-    "color0": "#3c3c3f",
-    "color1": "#a5729d",
-    "color2": "#f6414c",
-    "color3": "#6d96f2",
-    "color4": "#f1ca7b",
-    "color5": "#f2d9e0",
-    "color6": "#c7e6e6",
-    "color7": "#dbeaea",
-    "color8": "#99a4a4",
-    "color9": "#a5729d",
-    "color10": "#f6414c",
-    "color11": "#6d96f2",
-    "color12": "#f1ca7b",
-    "color13": "#f2d9e0",
-    "color14": "#c7e6e6",
-    "color15": "#dbeaea"
+    "color0": "#494e50",
+    "color1": "#433c1b",
+    "color2": "#116e66",
+    "color3": "#8c8554",
+    "color4": "#778ea1",
+    "color5": "#64b495",
+    "color6": "#dedc87",
+    "color7": "#e6e5bb",
+    "color8": "#a1a083",
+    "color9": "#433c1b",
+    "color10": "#116e66",
+    "color11": "#8c8554",
+    "color12": "#778ea1",
+    "color13": "#64b495",
+    "color14": "#dedc87",
+    "color15": "#e6e5bb"
   }
 }
