@@ -9,16 +9,11 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
 **Preview**
 
 <p align="center">
-   <img src="look/1.jpg" alt="rice-1" width="320" />
-   <img src="look/2.jpg" alt="rice-2" width="320" />
-   <img src="look/3.jpg" alt="rice-3" width="320" />
- <img src="look/4.jpg" alt="rice-4" width="320" />
- <img src="look/5.jpg" alt="rice-5" width="320" />
- <img src="look/6.jpg" alt="rice-6" width="320" />
- <img src="look/7.jpg" alt="rice-7" width="320" />
- <img src="look/8.jpg" alt="rice-8" width="320" />
- <img src="look/9.jpg" alt="rice-9" width="640" />
-
+   <img src="look/bar.jpg" alt="bar" width="420" />
+   <img src="look/launcher.jpg" alt="app launcher" width="420" />
+   <img src="look/notifications.jpg" alt="notification center" width="420" />
+   <img src="look/status.jpg" alt="status panel" width="420" />
+   <img src="look/picker.jpg" alt="wallpaper picker" width="420" />
 </p>
 
 <p align="center">
@@ -87,7 +82,7 @@ Custom skills and agent definitions are available in the `opencode/` folder.
 - [rofi/config.rasi](rofi/config.rasi) — Rofi theme
 - [nvim/init.lua](nvim/init.lua) — Neovim bootstrap
 - [opencode/opencode.json](opencode/opencode.json) — OpenCode config
-- [look/1.jpg](look/1.jpg), [look/2.jpg](look/2.jpg), [look/3.jpg](look/3.jpg), [look/1.mp4](look/1.mp4)
+- [look/launcher.jpg](look/launcher.jpg), [look/status.jpg](look/status.jpg), [look/lockscreen.jpg](look/lockscreen.jpg), [look/1.mp4](look/1.mp4)
 
 **Next steps & how you can help**
 
