@@ -30,6 +30,21 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
 - **What this is:** A personal ricing/dotfiles collection focused on aesthetics and usability for Hyprland, the Kitty terminal, Rofi launcher, and Neovim.
 - **Quick note:** This repo is early-stage — configs are usable but not fully polished.
 
+**Lock screen**
+
+A custom quickshell lockscreen that replaces hyprlock. The wallpaper is drawn, then the
+same image with its background removed on top — so the clock sits *behind* the subject and
+the peaks cut through the digits. The background is a blurred copy, so the sharp foreground
+pops. Password auth goes through PAM.
+
+<p align="center">
+   <img src="look/lockscreen.jpg" alt="lockscreen" width="720" />
+</p>
+
+- The cutout is generated with `rembg` and cached per wallpaper (`quickshell/lock-cutout.sh`).
+- It follows your wallpaper — changing it (via the picker) regenerates the cutout in the background.
+- `lock-test.qml` runs the surface as a plain window for safe iteration; `lock.qml` is the real session lock.
+
 **What you'll find**
 
 - **hypr/** — Hyprland compositor configs, wallpaper settings, lockscreen image, and useful helper scripts for screen recording and session controls.
@@ -37,7 +52,7 @@ A minimal, styled dotfiles collection for Hyprland, Kitty, Rofi, Neovim, and rel
 - **rofi/** — Rofi theme and launcher customizations.
 - **nvim/** — A LazyVim-based Neovim setup with local plugin and keymap tweaks in `lua/config/`.
 - **opencode/** — OpenCode/OpenAgent configs for AI tooling and custom skills.
-- quickshell/ - Quickshell bar widget
+- quickshell/ - Quickshell bar widget plus a custom depth-effect lockscreen (`lock.qml`)
 - wallpaper-picker/ - Quickshell wallpaper picker (local + Wallhaven search; vendored — see Credits)
 - wallust/ - wallust-based colour theming (palettes derived from the wallpaper)
 
