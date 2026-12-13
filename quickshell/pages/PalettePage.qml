@@ -230,9 +230,7 @@ ColumnLayout {
         implicitHeight: 114
         visible: root.player !== null && root.player.trackTitle !== ""
         radius: Theme.radiusLg
-        color: Theme.elev1
-        border.width: 1
-        border.color: Theme.border
+        color: "#73000000"
 
         RowLayout {
             anchors.fill: parent

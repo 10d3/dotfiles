@@ -94,6 +94,17 @@ ShellRoot {
         }
         color: "transparent" // the window is invisible; only the pills draw
 
+        // Ask the compositor to blur behind the pills. Hyprland won't blur this
+        // layer surface from a layer rule, so the client requests it over
+        // ext-background-effect-v1 and hands over the pill rectangles. Needs no
+        // Hyprland-side config: only the pills opt in, and blur strength is the
+        // compositor's own setting.
+        BackgroundEffect.blurRegion: Region {
+            Region { item: archButton; radius: archButton.height / 2 }
+            Region { item: notifPill; radius: Math.min(notifPill.height / 2, Theme.radiusXl) }
+            Region { item: statusPill; radius: Math.min(statusPill.height / 2, Theme.radiusXl) }
+        }
+
         // Closed: only the bar row takes input. Open: the whole surface does,
         // so a click outside the pill can close it.
         mask: panel.notifOpen || panel.statusOpen ? null : barMask
@@ -139,6 +150,7 @@ ShellRoot {
             spacing: Theme.gapMd
 
             ArchButton {
+                id: archButton
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: panel.openPage("launcher")
             }

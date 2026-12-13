@@ -54,7 +54,7 @@ ColumnLayout {
 
                 Text {
                     text: "Today"
-                    color: Theme.accentText
+                    color: Theme.text
                     font.pixelSize: Theme.fontCaption
                     font.family: Theme.fontFamily
                     font.weight: Theme.weightMedium
@@ -105,7 +105,7 @@ ColumnLayout {
                         Text {
                             anchors.centerIn: parent
                             text: parent.day > 0 ? parent.day : ""
-                            color: parent.day > 0 && parent.day === root.todayDay ? Theme.accentText : Theme.text
+                            color: parent.day > 0 && parent.day === root.todayDay ? Theme.text : Theme.text
                             font.pixelSize: 16
                             font.family: Theme.fontFamily
                             font.weight: parent.day > 0 && parent.day === root.todayDay ? Theme.weightDemiBold : Theme.weightRegular
@@ -304,9 +304,21 @@ ColumnLayout {
 
                 Repeater {
                     model: [
-                        { label: "Performance", icon: "rocket_launch", mode: "performance" },
-                        { label: "Balanced", icon: "balance", mode: "balanced" },
-                        { label: "Power saver", icon: "eco", mode: "power-saver" }
+                        {
+                            label: "Performance",
+                            icon: "rocket_launch",
+                            mode: "performance"
+                        },
+                        {
+                            label: "Balanced",
+                            icon: "balance",
+                            mode: "balanced"
+                        },
+                        {
+                            label: "Power saver",
+                            icon: "eco",
+                            mode: "power-saver"
+                        }
                     ]
 
                     delegate: Rectangle {
@@ -322,7 +334,11 @@ ColumnLayout {
                         border.width: 1
                         border.color: current ? Theme.accentLine : Theme.border
                         opacity: usable ? 1 : 0.4
-                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theme.animFast
+                            }
+                        }
 
                         ColumnLayout {
                             anchors.centerIn: parent
@@ -333,8 +349,12 @@ ColumnLayout {
                                 text: modelData.icon
                                 color: current ? Theme.accent : Theme.subtext
                                 font.family: "Material Symbols Rounded"
-                                font.features: ({ "liga": 1 })
-                                font.variableAxes: ({ "FILL": 1 })
+                                font.features: ({
+                                        "liga": 1
+                                    })
+                                font.variableAxes: ({
+                                        "FILL": 1
+                                    })
                                 font.pixelSize: 20
                             }
 

@@ -9,7 +9,7 @@ Rectangle {
     implicitWidth: Theme.pillHeight
     implicitHeight: Theme.pillHeight
     radius: height / 2
-    color: hover.hovered ? Theme.hover : Theme.surface
+    color: hover.hovered ? Theme.hover : Theme.backgroundTranslucent
     border.width: 1
     border.color: Theme.border
 

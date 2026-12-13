@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: inner.implicitWidth + 24
     radius: height / 2
 
-    color: Theme.surface
+    color: Theme.backgroundTranslucent
     border.width: 1
     border.color: Theme.border
 

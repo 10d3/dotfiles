@@ -12,6 +12,22 @@ Item {
     // image paths for the current background, written by lock-cutout.sh
     property var lockData: ({})
 
+    NumberAnimation on opacity {
+        from: 0
+        to: 1
+        duration: 650
+        easing.type: Easing.OutCubic
+    }
+
+    NumberAnimation {
+        id: fadeOut
+        target: root
+        property: "opacity"
+        to: 0
+        duration: 550
+        onFinished: root.authenticated()
+    }
+
     FileView {
         id: lockState
         path: Quickshell.env("HOME") + "/.cache/lockscreen/current.json"
@@ -49,11 +65,12 @@ Item {
 
     Image {
         anchors.fill: parent
-        source: root.lockData.blurred ? "file://" + root.lockData.blurred : root.lockData.wallpaper ? "file://" + root.lockData.wallpaper : ""
+        source: root.lockData.wallpaper ? "file://" + root.lockData.wallpaper : ""
         fillMode: Image.PreserveAspectCrop
     }
 
     Text {
+        id: clockText
         text: root.time
         font.pixelSize: 440
         font.bold: true
@@ -72,6 +89,7 @@ Item {
     }
 
     Rectangle {
+        id: playingCard
         width: 260
         height: 48
         radius: 24
@@ -81,6 +99,36 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 80
+
+        // wrong password: wobble the field out and back
+        SequentialAnimation {
+            id: offsetAnim
+
+            NumberAnimation {
+                target: playingCard
+                property: "anchors.horizontalCenterOffset"
+                to: -12
+                duration: 60
+            }
+            NumberAnimation {
+                target: playingCard
+                property: "anchors.horizontalCenterOffset"
+                to: 12
+                duration: 60
+            }
+            NumberAnimation {
+                target: playingCard
+                property: "anchors.horizontalCenterOffset"
+                to: -12
+                duration: 60
+            }
+            NumberAnimation {
+                target: playingCard
+                property: "anchors.horizontalCenterOffset"
+                to: 0
+                duration: 60
+            }
+        }
 
         Text {
             anchors.left: parent.left
@@ -122,10 +170,11 @@ Item {
             if (result === PamResult.Success) {
                 status.text = "Unlocking…";
                 pw.text = "";
-                root.authenticated();
+                fadeOut.start();
             } else {
                 status.text = "Wrong password";
                 pw.text = "";
+                offsetAnim.start();
             }
         }
 
@@ -140,4 +189,14 @@ Item {
         color: "white"
         font.pixelSize: 14
     }
+
+    NowPlaying {
+        anchors.fill: parent
+    }
+
+    // Weather {
+    //     anchors.horizontalCenter: parent.horizontalCenter
+    //     anchors.top: clockText.bottom
+    //     anchors.topMargin: 24
+    // }
 }

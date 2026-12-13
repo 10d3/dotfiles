@@ -39,10 +39,8 @@ Singleton {
 
     // surfaces
     readonly property color background: palette.background || "#1f2227"
-    // Frosted look: bar surface at 0.75 alpha so Hyprland's layer blur shows through.
+    // Frosted look: bar and pills at 0.75 alpha so Hyprland's layer blur shows through.
     readonly property color backgroundTranslucent: Qt.rgba(background.r, background.g, background.b, 0.75)
-    // Opaque, darkened surface for floating pills (no translucency / blur).
-    readonly property color surface: Qt.darker(background, 1.4)
 
     // text
     readonly property color text:    palette.foreground || "#f1f3c9"   // primary
