@@ -1,0 +1,150 @@
+{
+  "name": "vesper",
+  "title": "Vesper (Harmonic 3:2 Studio)",
+  "description": "Rational 3:2 Perfect Fifth geometry, 5:4 Major Third terminal line rhythm, concentric radii, and solid matte QML.",
+  "ratio": 1.5,
+  "radius": {
+    "xs": 3,
+    "sm": 6,
+    "md": 9,
+    "lg": 15,
+    "xl": 27,
+    "pill": 24
+  },
+  "gap": {
+    "xxs": 2,
+    "xs": 3,
+    "sm": 4,
+    "md": 6,
+    "lg": 9
+  },
+  "pad": {
+    "sm": 6,
+    "md": 12,
+    "lg": 18
+  },
+  "font": {
+    "badge": 10,
+    "caption": 11,
+    "body": 12,
+    "bar": 12,
+    "label": 14,
+    "title": 14,
+    "heading": 14,
+    "subtitle": 16,
+    "search": 19,
+    "section": 19,
+    "mediaTitle": 21,
+    "greeting": 24,
+    "clockSm": 32,
+    "clock": 36,
+    "timer": 48,
+    "display": 63,
+    "lockClock": 360
+  },
+  "icon": {
+    "bar": 14,
+    "tile": 18,
+    "launcher": 18,
+    "media": 32,
+    "mediaPrimary": 48,
+    "tileBig": 54
+  },
+  "bar": {
+    "height": 48,
+    "rowHeight": 64,
+    "marginBottom": 8,
+    "marginX": 160,
+    "exclusiveZone": 60,
+    "slotWidth": 564,
+    "pillWidth": 520,
+    "launcherWidth": 846,
+    "launcherGridHeight": 540,
+    "launcherCellHeight": 108,
+    "launcherAppIcon": 72,
+    "drawerMaxHeight": 780,
+    "statusMaxHeight": 780,
+    "windowHeight": 900
+  },
+  "lock": {
+    "cardWidth": 360,
+    "cardHeight": 84,
+    "cardArt": 56,
+    "cardTopMargin": 48,
+    "inputWidth": 240,
+    "inputHeight": 48,
+    "inputBottomMargin": 72,
+    "clockTopMargin": 144
+  },
+  "card": {
+    "quickTileHeight": 81,
+    "deviceRowHeight": 36,
+    "powerTileHeight": 54,
+    "mediaCardHeight": 108,
+    "mediaCardArt": 84
+  },
+  "anim": {
+    "fast": 100,
+    "normal": 150,
+    "slow": 225,
+    "spring": 225,
+    "lockFadeIn": 450,
+    "lockFadeOut": 300
+  },
+  "hypr": {
+    "rounding": 15,
+    "roundingPower": 2.5,
+    "gapsIn": 4,
+    "gapsOut": 12,
+    "borderSize": 1,
+    "dimInactive": true,
+    "dimStrength": 0.08,
+    "blur": {
+      "enabled": true,
+      "size": 3,
+      "passes": 1,
+      "vibrancy": 0.125
+    }
+  },
+  "kitty": {
+    "fontSize": 12,
+    "padX": 18,
+    "padY": 12,
+    "marginX": 6,
+    "marginY": 4,
+    "cellHeightPct": 25
+  },
+  "ghostty": {
+    "fontSize": 11,
+    "padX": 18,
+    "padY": 12,
+    "cellHeightPct": 25
+  },
+  "waybar": {
+    "fontSize": 12,
+    "windowFontSize": 11,
+    "windowRadius": 15,
+    "tooltipRadius": 9,
+    "workspacesRadius": 15,
+    "buttonRadius": 9,
+    "moduleRadius": 9,
+    "modulePadX": 12,
+    "windowPadX": 18,
+    "marginY": 4,
+    "marginX": 3
+  },
+  "hyprlock": {
+    "imageSize": 216,
+    "borderSize": 3,
+    "clockSize": 72,
+    "dateSize": 16,
+    "inputWidth": 240,
+    "inputHeight": 48,
+    "outlineThickness": 2,
+    "rounding": 24
+  },
+  "qml": {
+    "blur": false,
+    "surfaceAlpha": 1.0
+  }
+}

@@ -190,12 +190,12 @@ ColumnLayout {
         spacing: Theme.gap
 
         ColumnLayout {
-            spacing: 2
+            spacing: Theme.gapXxs
 
             Text {
                 text: root.greeting + ", Rley"
                 color: "#fff"
-                font.pixelSize: 24
+                font.pixelSize: Theme.fontGreeting
                 font.bold: true
                 font.weight: Theme.weightMedium
                 font.family: Theme.fontFamily
@@ -217,7 +217,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
             text: Qt.formatTime(clock.date, "HH:mm")
             color: "#fff"
-            font.pixelSize: 32
+            font.pixelSize: Theme.fontClockSm
             font.family: Theme.fontFamily
             font.weight: Theme.weightMedium
         }
@@ -227,19 +227,21 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 114
+        implicitHeight: Theme.mediaCardHeight
         visible: root.player !== null && root.player.trackTitle !== ""
         radius: Theme.radiusLg
-        color: "#73000000"
+        color: Theme.qmlBlur ? "#73000000" : Theme.elev1
+        border.width: Theme.qmlBlur ? 0 : 1
+        border.color: Theme.border
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 12
+            anchors.margins: Theme.pad
+            spacing: Theme.pad
 
             ClippingRectangle {
-                Layout.preferredWidth: 90
-                Layout.preferredHeight: 90
+                Layout.preferredWidth: Theme.mediaCardArt
+                Layout.preferredHeight: Theme.mediaCardArt
                 Layout.alignment: Qt.AlignVCenter
                 radius: Theme.radiusMd
                 color: Theme.elev2
@@ -259,30 +261,30 @@ ColumnLayout {
                     font.features: ({
                             "liga": 1
                         })
-                    font.pixelSize: 24
+                    font.pixelSize: Theme.fontGreeting
                     color: Theme.muted
                 }
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 8
+                spacing: Theme.gap
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: Theme.pad
 
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: 2
+                        spacing: Theme.gapXxs
 
                         Text {
                             Layout.fillWidth: true
                             text: root.player ? root.player.trackTitle : ""
                             color: Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.fontMediaTitle
                             font.weight: Theme.weightDemiBold
                             elide: Text.ElideRight
                         }
@@ -292,14 +294,14 @@ ColumnLayout {
                             text: root.player && root.player.trackArtist ? root.player.trackArtist : "Unknown artist"
                             color: Theme.muted
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fontSubtitle
                             elide: Text.ElideRight
                         }
                     }
 
                     RowLayout {
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: 4
+                        spacing: Theme.gapXs
 
                         MediaButton {
                             icon: "\ue5a4"
@@ -335,14 +337,14 @@ ColumnLayout {
                 Rectangle {
                     id: progressTrack
                     Layout.fillWidth: true
-                    implicitHeight: 4
-                    radius: 2
+                    implicitHeight: Theme.gapXs
+                    radius: height / 2
                     color: Theme.track
 
                     Rectangle {
                         width: parent.width * (root.player && root.player.length > 0 ? Math.max(0, Math.min(1, root.player.position / root.player.length)) : 0)
                         height: parent.height
-                        radius: 2
+                        radius: height / 2
                         color: Theme.accent
                     }
                 }
@@ -386,13 +388,13 @@ ColumnLayout {
         property real shown: root.panel !== "" ? 1 : 0
         Behavior on shown {
             NumberAnimation {
-                duration: 180
+                duration: Theme.anim
                 easing.type: Easing.OutCubic
             }
         }
 
         Layout.fillWidth: true
-        Layout.preferredHeight: shown * (panelCol.implicitHeight + 24)
+        Layout.preferredHeight: shown * (panelCol.implicitHeight + Theme.pad * 2)
         visible: shown > 0
         opacity: shown
         clip: true
@@ -403,21 +405,21 @@ ColumnLayout {
 
         ColumnLayout {
             id: panelCol
-            x: 12
-            y: 12
-            width: parent.width - 24
-            spacing: 8
+            x: Theme.pad
+            y: Theme.pad
+            width: parent.width - Theme.pad * 2
+            spacing: Theme.gap
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
+                Layout.leftMargin: Theme.gapXs
+                Layout.rightMargin: Theme.gapXs
 
                 Text {
                     text: root.shownPanel === "wifi" ? "Wi-Fi networks" : "Bluetooth devices"
                     color: Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fontSubtitle
                     font.weight: Theme.weightDemiBold
                 }
 
@@ -430,7 +432,7 @@ ColumnLayout {
                     text: "Scanning…"
                     color: Theme.muted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontLabel
                 }
             }
 
@@ -443,7 +445,7 @@ ColumnLayout {
                     anchors.fill: parent
                     visible: root.shownPanel === "wifi"
                     clip: true
-                    spacing: 2
+                    spacing: Theme.gapXxs
                     boundsBehavior: Flickable.StopAtBounds
                     model: ScriptModel {
                         values: root.wifiList
@@ -470,7 +472,7 @@ ColumnLayout {
                     anchors.fill: parent
                     visible: root.shownPanel === "bluetooth"
                     clip: true
-                    spacing: 2
+                    spacing: Theme.gapXxs
                     boundsBehavior: Flickable.StopAtBounds
                     model: ScriptModel {
                         values: root.btList
@@ -499,7 +501,7 @@ ColumnLayout {
                     visible: (root.shownPanel === "wifi" ? wifiView.count : btView.count) === 0
                     color: Theme.muted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontTitle
                     text: root.shownPanel === "wifi" ? (Wifi.enabled ? (Wifi.scanning ? "Scanning…" : "Searching for networks…") : "Wi-Fi is off") : (!root.btAdapter ? "No Bluetooth adapter" : !root.btAdapter.enabled ? "Bluetooth is off" : "Searching for devices…")
                 }
             }
@@ -509,7 +511,7 @@ ColumnLayout {
     // volume + brightness sliders
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: sliderColDis.implicitHeight + 24
+        implicitHeight: sliderColDis.implicitHeight + Theme.pad * 2
         radius: Theme.radiusLg
         color: Theme.elev1
         border.width: 1
@@ -520,13 +522,13 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 10
+            anchors.margins: Theme.pad
+            spacing: Theme.gap
 
             Text {
                 color: "#fff"
                 text: "Display"
-                font.pixelSize: 16
+                font.pixelSize: Theme.fontSubtitle
                 font.bold: true
                 font.weight: Theme.weightBold
             }
@@ -543,7 +545,7 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: sliderColVol.implicitHeight + 24
+        implicitHeight: sliderColVol.implicitHeight + Theme.pad * 2
         radius: Theme.radiusLg
         color: Theme.elev1
         border.width: 1
@@ -554,13 +556,13 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 10
+            anchors.margins: Theme.pad
+            spacing: Theme.gap
 
             Text {
                 color: "#fff"
                 text: "Volume"
-                font.pixelSize: 16
+                font.pixelSize: Theme.fontSubtitle
                 font.bold: true
                 font.weight: Theme.weightBold
             }

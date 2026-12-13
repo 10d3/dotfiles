@@ -22,7 +22,7 @@ RowLayout {
         font.family: "Material Symbols Rounded"
         font.features: ({ "liga": 1 })
         font.variableAxes: ({ "FILL": 1 })
-        font.pixelSize: 18
+        font.pixelSize: Theme.iconTile
         color: iconHover.containsMouse && root.iconClickable ? Theme.text : Theme.muted
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -48,7 +48,7 @@ RowLayout {
             id: track
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 6
+            height: Math.max(4, Theme.gapXs + 2)
             radius: height / 2
             color: Theme.track
 
@@ -62,9 +62,9 @@ RowLayout {
         }
 
         Rectangle {
-            width: 14
-            height: 14
-            radius: 7
+            width: Theme.fontTitle
+            height: Theme.fontTitle
+            radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
             x: Math.max(0, Math.min(track.width - width, track.width * parent.frac - width / 2))
             color: Theme.text

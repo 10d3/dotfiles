@@ -8,6 +8,7 @@ quickshell/relay.env
 # ── deps / build junk ─────────────────────────────────────
 node_modules/
 .superpowers/
+graphify-out/
 __pycache__/
 *.pyc
 

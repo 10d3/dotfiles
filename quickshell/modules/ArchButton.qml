@@ -8,7 +8,7 @@ Rectangle {
 
     implicitWidth: Theme.pillHeight
     implicitHeight: Theme.pillHeight
-    radius: height / 2
+    radius: Math.min(height / 2, Theme.radiusPill)
     color: hover.hovered ? Theme.hover : Theme.backgroundTranslucent
     border.width: 1
     border.color: Theme.border
@@ -24,7 +24,7 @@ Rectangle {
         text: "\uf303"
         color: Theme.text
         font.family: Theme.fontMono
-        font.pixelSize: 20
+        font.pixelSize: Theme.iconLauncher
     }
 
     MouseArea {

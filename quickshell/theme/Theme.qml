@@ -6,13 +6,17 @@ import Quickshell.Io
 // Theme — single source of truth for the whole shell.
 // Colors follow the wallpaper: wallust writes
 // ~/.cache/wallust/quickshell-palette.json and FileView watches it.
-// Typography, geometry and motion are static tokens edited below.
-// Usage: color: Theme.accent, font.pixelSize: Theme.fontTitle
+// Geometry, typography and motion follow the active shape profile:
+// ~/.cache/wallust/quickshell-shape.json (falling back to the 4px strata baseline).
+// Usage: color: Theme.accent, font.pixelSize: Theme.fontTitle, radius: Theme.radiusMd
 Singleton {
     id: theme
 
     // live palette — wallust rewrites this on every background switch
     property var palette: ({})
+
+    // live shape — profile-apply.sh writes this on every profile switch
+    property var shape: ({})
 
     FileView {
         id: paletteFile
@@ -37,10 +41,51 @@ Singleton {
         }
     }
 
+    FileView {
+        id: shapeFile
+        path: Quickshell.env("HOME") + "/.cache/wallust/quickshell-shape.json"
+        watchChanges: true
+        onFileChanged: shapeReload.restart()
+        onTextChanged: theme._readShape()
+    }
+
+    Timer {
+        id: shapeReload
+        interval: 150
+        onTriggered: shapeFile.reload()
+    }
+
+    function _readShape() {
+        const raw = shapeFile.text();
+        if (!raw || raw.trim() === "")
+            return;
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object")
+                theme.shape = parsed;
+        } catch (e) {
+            console.warn("Theme: invalid shape JSON:", e);
+        }
+    }
+
+    function _shapeNum(group, key, fallback) {
+        const g = theme.shape ? theme.shape[group] : null;
+        return (g && typeof g[key] === "number" && !isNaN(g[key])) ? g[key] : fallback;
+    }
+
+    function _shapeBool(group, key, fallback) {
+        const g = theme.shape ? theme.shape[group] : null;
+        return (g && typeof g[key] === "boolean") ? g[key] : fallback;
+    }
+
+    // QML surface glass/blur control (true + 0.75 for frosted/mac, false + 1.0 for solid matte)
+    readonly property bool qmlBlur:          _shapeBool("qml", "blur", true)
+    readonly property real qmlSurfaceAlpha:  _shapeNum("qml", "surfaceAlpha", 0.75)
+
     // surfaces
     readonly property color background: palette.background || "#1f2227"
-    // Frosted look: bar and pills at 0.75 alpha so Hyprland's layer blur shows through.
-    readonly property color backgroundTranslucent: Qt.rgba(background.r, background.g, background.b, 0.75)
+    // Frosted when qmlSurfaceAlpha < 1 (strata/mac), solid matte when 1.0 (obsidian/halo).
+    readonly property color backgroundTranslucent: Qt.rgba(background.r, background.g, background.b, qmlSurfaceAlpha)
 
     // text
     readonly property color text:    palette.foreground || "#f1f3c9"   // primary
@@ -108,18 +153,24 @@ Singleton {
     readonly property string fontFamily: "Inter"
     readonly property string fontMono: "JetBrainsMono Nerd Font"
 
-    readonly property int fontSearch:  18   // launcher search input
-    readonly property int fontHeading: 15   // panel / section headers
-    readonly property int fontTitle:   14   // card and app titles
-    readonly property int fontLabel:   13   // tile labels, row titles
-    readonly property int fontBar:     12   // bar labels
-    readonly property int fontBody:    12   // secondary copy
-    readonly property int fontCaption: 11   // subtitles, captions
-    readonly property int fontBadge:   10   // shortcut badges
+    readonly property int fontSearch:     _shapeNum("font", "search", 18)     // launcher search input
+    readonly property int fontHeading:    _shapeNum("font", "heading", 15)    // panel / section headers
+    readonly property int fontTitle:      _shapeNum("font", "title", 14)      // card and app titles
+    readonly property int fontLabel:      _shapeNum("font", "label", 13)      // tile labels, row titles
+    readonly property int fontBar:        _shapeNum("font", "bar", 12)        // bar labels
+    readonly property int fontBody:       _shapeNum("font", "body", 12)       // secondary copy
+    readonly property int fontCaption:    _shapeNum("font", "caption", 11)    // subtitles, captions
+    readonly property int fontBadge:      _shapeNum("font", "badge", 10)      // shortcut badges
 
-    readonly property int fontClock:   38   // big clock (legacy bar)
-    readonly property int fontTimer:   50   // pomodoro digits
-    readonly property int fontDisplay: 64   // weather temperature
+    readonly property int fontSubtitle:   _shapeNum("font", "subtitle", 16)
+    readonly property int fontSection:    _shapeNum("font", "section", 20)
+    readonly property int fontMediaTitle: _shapeNum("font", "mediaTitle", 22)
+    readonly property int fontGreeting:   _shapeNum("font", "greeting", 24)
+    readonly property int fontClockSm:    _shapeNum("font", "clockSm", 32)
+    readonly property int fontClock:      _shapeNum("font", "clock", 38)      // big clock (legacy bar)
+    readonly property int fontTimer:      _shapeNum("font", "timer", 50)      // pomodoro digits
+    readonly property int fontDisplay:    _shapeNum("font", "display", 64)    // weather temperature
+    readonly property int fontLockClock:  _shapeNum("font", "lockClock", 440) // depth-cutout lockscreen clock
 
     // Optical tracking: negative for large text, positive for small caps.
     readonly property real trackingTight:  -0.3
@@ -134,10 +185,13 @@ Singleton {
     readonly property int weightDemiBold: Font.DemiBold  // 600 — headers, tile labels, badges
     readonly property int weightBold:     Font.Bold      // 700 — reserved for large display figures
 
-    // icon sizes (Phosphor glyphs)
-    readonly property int iconLauncher: 20   // launcher / tile action icons
-    readonly property int iconTile:     18   // icons inside quick-setting tiles
-    readonly property int iconBar:      15   // top-bar status icons
+    // icon sizes (Phosphor / Material Symbols glyphs)
+    readonly property int iconLauncher:     _shapeNum("icon", "launcher", 20)     // launcher / tile action icons
+    readonly property int iconTile:         _shapeNum("icon", "tile", 18)         // icons inside quick-setting tiles
+    readonly property int iconBar:          _shapeNum("icon", "bar", 15)          // top-bar status icons
+    readonly property int iconMedia:        _shapeNum("icon", "media", 36)        // secondary circular media button
+    readonly property int iconMediaPrimary: _shapeNum("icon", "mediaPrimary", 44) // primary circular media button
+    readonly property int iconTileBig:      _shapeNum("icon", "tileBig", 46)      // quick-tile hero icon
 
     // Bar labels and the active-window title sit a hair under full opacity.
     readonly property color barText: Qt.rgba(text.r, text.g, text.b, 0.95)
@@ -148,26 +202,61 @@ Singleton {
     // Subtitles use 65% text, between `muted` (55%) and `subtext` (75%).
     readonly property color softText: Qt.rgba(text.r, text.g, text.b, 0.65)
 
-    // geometry
-    // 4 px grid: every radius, gap and padding below is a multiple of 4.
-    readonly property int radiusXs:   4
-    readonly property int radiusSm:   8
-    readonly property int radiusMd:  12
-    readonly property int radiusLg:  16
-    readonly property int radiusPill: 12
-    readonly property int radiusXl:  24
+    // geometry (defaults match 4px strata baseline until quickshell-shape.json overrides them)
+    readonly property int radiusXs:   _shapeNum("radius", "xs", 4)
+    readonly property int radiusSm:   _shapeNum("radius", "sm", 8)
+    readonly property int radiusMd:   _shapeNum("radius", "md", 12)
+    readonly property int radiusLg:   _shapeNum("radius", "lg", 16)
+    readonly property int radiusPill: _shapeNum("radius", "pill", 24)
+    readonly property int radiusXl:   _shapeNum("radius", "xl", 24)
 
-    readonly property int gap:    8
-    readonly property int gapMd: 12
-    readonly property int gapLg: 16
-    readonly property int pad:   12
-    readonly property int padLg: 16
+    readonly property int gapXxs: _shapeNum("gap", "xxs", 2)
+    readonly property int gapXs:  _shapeNum("gap", "xs", 4)
+    readonly property int gap:    _shapeNum("gap", "sm", 8)
+    readonly property int gapMd:  _shapeNum("gap", "md", 12)
+    readonly property int gapLg:  _shapeNum("gap", "lg", 16)
+    readonly property int padSm:  _shapeNum("pad", "sm", 8)
+    readonly property int pad:    _shapeNum("pad", "md", 12)
+    readonly property int padLg:  _shapeNum("pad", "lg", 16)
 
-    readonly property int pillHeight: 48
+    // bar, drawers, launcher
+    readonly property int pillHeight:         _shapeNum("bar", "height", 48)
+    readonly property int barRowHeight:       _shapeNum("bar", "rowHeight", 56)
+    readonly property int barMarginBottom:    _shapeNum("bar", "marginBottom", 4)
+    readonly property int barMarginX:         _shapeNum("bar", "marginX", 160)
+    readonly property int barExclusiveZone:   _shapeNum("bar", "exclusiveZone", 60)
+    readonly property int barSlotWidth:       _shapeNum("bar", "slotWidth", 620)
+    readonly property int pillWidth:          _shapeNum("bar", "pillWidth", 520)
+    readonly property int launcherWidth:      _shapeNum("bar", "launcherWidth", 970)
+    readonly property int launcherGridHeight: _shapeNum("bar", "launcherGridHeight", 720)
+    readonly property int launcherCellHeight: _shapeNum("bar", "launcherCellHeight", 120)
+    readonly property int launcherAppIcon:    _shapeNum("bar", "launcherAppIcon", 80)
+    readonly property int drawerMaxHeight:    _shapeNum("bar", "drawerMaxHeight", 940)
+    readonly property int statusMaxHeight:    _shapeNum("bar", "statusMaxHeight", 820)
+    readonly property int windowHeight:       _shapeNum("bar", "windowHeight", 960)
+
+    // lockscreen
+    readonly property int lockCardWidth:         _shapeNum("lock", "cardWidth", 420)
+    readonly property int lockCardHeight:        _shapeNum("lock", "cardHeight", 88)
+    readonly property int lockCardArt:           _shapeNum("lock", "cardArt", 64)
+    readonly property int lockCardTopMargin:     _shapeNum("lock", "cardTopMargin", 48)
+    readonly property int lockInputWidth:        _shapeNum("lock", "inputWidth", 260)
+    readonly property int lockInputHeight:       _shapeNum("lock", "inputHeight", 48)
+    readonly property int lockInputBottomMargin: _shapeNum("lock", "inputBottomMargin", 80)
+    readonly property int lockClockTopMargin:    _shapeNum("lock", "clockTopMargin", 180)
+
+    // card heights
+    readonly property int quickTileHeight: _shapeNum("card", "quickTileHeight", 80)
+    readonly property int deviceRowHeight: _shapeNum("card", "deviceRowHeight", 40)
+    readonly property int powerTileHeight: _shapeNum("card", "powerTileHeight", 58)
+    readonly property int mediaCardHeight: _shapeNum("card", "mediaCardHeight", 114)
+    readonly property int mediaCardArt:    _shapeNum("card", "mediaCardArt", 90)
 
     // motion
-    readonly property int animFast: 120
-    readonly property int anim:     180
-    readonly property int animSlow: 230
-    readonly property int animSpring: 300
+    readonly property int animFast:        _shapeNum("anim", "fast", 120)
+    readonly property int anim:            _shapeNum("anim", "normal", 180)
+    readonly property int animSlow:        _shapeNum("anim", "slow", 230)
+    readonly property int animSpring:      _shapeNum("anim", "spring", 300)
+    readonly property int animLockFadeIn:  _shapeNum("anim", "lockFadeIn", 650)
+    readonly property int animLockFadeOut: _shapeNum("anim", "lockFadeOut", 550)
 }

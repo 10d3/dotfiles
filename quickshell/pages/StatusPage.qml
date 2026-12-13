@@ -26,7 +26,7 @@ ColumnLayout {
     // calendar
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: calendar.implicitHeight + 24
+        implicitHeight: calendar.implicitHeight + Theme.pad * 2
         radius: Theme.radiusLg
         color: Theme.elev1
         border.width: 1
@@ -37,8 +37,8 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 8
+            anchors.margins: Theme.pad
+            spacing: Theme.gap
 
             RowLayout {
                 Layout.fillWidth: true
@@ -47,7 +47,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: Qt.formatDate(clock.date, "MMMM yyyy")
                     color: Theme.text
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fontSearch
                     font.family: Theme.fontFamily
                     font.weight: Theme.weightDemiBold
                 }
@@ -74,7 +74,7 @@ ColumnLayout {
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData
                         color: Theme.muted
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fontSubtitle
                         font.family: Theme.fontFamily
                     }
                 }
@@ -83,15 +83,15 @@ ColumnLayout {
             GridLayout {
                 Layout.fillWidth: true
                 columns: 7
-                columnSpacing: 2
-                rowSpacing: 3
+                columnSpacing: Theme.gapXxs
+                rowSpacing: Theme.gapXxs
 
                 Repeater {
                     model: 42
 
                     delegate: Item {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 26
+                        Layout.preferredHeight: Theme.fontGreeting + 2
                         readonly property int day: root.dayAt(index)
 
                         Rectangle {
@@ -106,7 +106,7 @@ ColumnLayout {
                             anchors.centerIn: parent
                             text: parent.day > 0 ? parent.day : ""
                             color: parent.day > 0 && parent.day === root.todayDay ? Theme.text : Theme.text
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fontSubtitle
                             font.family: Theme.fontFamily
                             font.weight: parent.day > 0 && parent.day === root.todayDay ? Theme.weightDemiBold : Theme.weightRegular
                         }
@@ -119,7 +119,7 @@ ColumnLayout {
     // weather card
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: weather.implicitHeight + 32
+        implicitHeight: weather.implicitHeight + Theme.padLg * 2
         radius: Theme.radiusLg
         gradient: Gradient {
             GradientStop {
@@ -137,12 +137,12 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 16
-            spacing: 12
+            anchors.margins: Theme.padLg
+            spacing: Theme.gapMd
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Theme.gapXxs
 
                 ColumnLayout {
                     spacing: 0
@@ -150,7 +150,7 @@ ColumnLayout {
                     Text {
                         text: Weather.area
                         color: "#ffffff"
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fontSubtitle
                         font.family: Theme.fontFamily
                         font.weight: Theme.weightMedium
                     }
@@ -158,7 +158,7 @@ ColumnLayout {
                     Text {
                         text: Weather.ready ? Weather.tempC + "°" : "--°"
                         color: "#ffffff"
-                        font.pixelSize: 64
+                        font.pixelSize: Theme.fontDisplay
                         font.family: Theme.fontFamily
                         font.weight: Font.Light
                     }
@@ -180,7 +180,7 @@ ColumnLayout {
                         text: Weather.glyph
                         color: "#ffd54f"
                         font.family: "Material Symbols Rounded"
-                        font.pixelSize: 28
+                        font.pixelSize: Theme.fontGreeting + 4
                         font.features: ({
                                 "liga": 1
                             })
@@ -198,7 +198,7 @@ ColumnLayout {
                         horizontalAlignment: Text.AlignRight
                         text: Weather.description
                         color: "#ffffff"
-                        font.pixelSize: 20
+                        font.pixelSize: Theme.fontSection
                         font.family: Theme.fontFamily
                         font.weight: Theme.weightMedium
                         elide: Text.ElideRight
@@ -215,7 +215,7 @@ ColumnLayout {
                     id: hoursRow
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    spacing: 4
+                    spacing: Theme.gapXs
                     readonly property real cellWidth: (width - spacing * Math.max(0, Weather.hours.length - 1)) / Math.max(1, Weather.hours.length)
 
                     Repeater {
@@ -224,13 +224,13 @@ ColumnLayout {
                         delegate: Column {
                             required property var modelData
                             width: hoursRow.cellWidth
-                            spacing: 6
+                            spacing: Theme.gap
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: modelData.label
                                 color: "#d6e9f7"
-                                font.pixelSize: 18
+                                font.pixelSize: Theme.fontSearch
                                 font.family: Theme.fontFamily
                             }
 
@@ -239,7 +239,7 @@ ColumnLayout {
                                 text: modelData.glyph
                                 color: modelData.glyph === "sunny" || modelData.glyph === "partly_cloudy_day" || modelData.glyph === "wb_twilight" ? "#ffd54f" : "#ffffff"
                                 font.family: "Material Symbols Rounded"
-                                font.pixelSize: 32
+                                font.pixelSize: Theme.fontClockSm
                                 font.features: ({
                                         "liga": 1
                                     })
@@ -249,7 +249,7 @@ ColumnLayout {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: modelData.temp + "°"
                                 color: "#ffffff"
-                                font.pixelSize: 18
+                                font.pixelSize: Theme.fontSearch
                                 font.family: Theme.fontFamily
                                 font.weight: Theme.weightMedium
                             }
@@ -263,7 +263,7 @@ ColumnLayout {
     // power mode
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: powerCol.implicitHeight + 24
+        implicitHeight: powerCol.implicitHeight + Theme.pad * 2
         radius: Theme.radiusLg
         color: Theme.elev1
         border.width: 1
@@ -274,8 +274,8 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 10
+            anchors.margins: Theme.pad
+            spacing: Theme.gap
 
             RowLayout {
                 Layout.fillWidth: true
@@ -300,7 +300,7 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Theme.gap
 
                 Repeater {
                     model: [
@@ -328,7 +328,7 @@ ColumnLayout {
                         readonly property bool usable: modelData.mode !== "performance" || Power.available.indexOf("performance") !== -1
 
                         Layout.fillWidth: true
-                        implicitHeight: 58
+                        implicitHeight: Theme.powerTileHeight
                         radius: Theme.radiusMd
                         color: current ? Theme.accentSoft : hover.containsMouse ? Theme.hover : Theme.elev2
                         border.width: 1
@@ -342,7 +342,7 @@ ColumnLayout {
 
                         ColumnLayout {
                             anchors.centerIn: parent
-                            spacing: 4
+                            spacing: Theme.gapXs
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
@@ -355,7 +355,7 @@ ColumnLayout {
                                 font.variableAxes: ({
                                         "FILL": 1
                                     })
-                                font.pixelSize: 20
+                                font.pixelSize: Theme.iconLauncher
                             }
 
                             Text {

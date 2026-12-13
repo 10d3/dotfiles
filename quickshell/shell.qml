@@ -77,10 +77,18 @@ ShellRoot {
             }
         }
 
+        // Global Super+Shift+P target: `quickshell ipc call profiles toggle`
+        IpcHandler {
+            target: "profiles"
+            function toggle(): void {
+                panel.openPage("profiles");
+            }
+        }
+
         // Fixed window: the pill grows inside it, so nothing ever resizes/moves.
-        implicitHeight: 960
+        implicitHeight: Theme.windowHeight
         // Reserve the bar only; the drawer overlays windows instead of pushing them.
-        exclusiveZone: 60
+        exclusiveZone: Theme.barExclusiveZone
 
         anchors {
             bottom: true
@@ -88,9 +96,9 @@ ShellRoot {
             right: true
         }
         margins {
-            bottom: 4
-            left: 160
-            right: 160
+            bottom: Theme.barMarginBottom
+            left: Theme.barMarginX
+            right: Theme.barMarginX
         }
         color: "transparent" // the window is invisible; only the pills draw
 
@@ -99,18 +107,21 @@ ShellRoot {
         // ext-background-effect-v1 and hands over the pill rectangles. Needs no
         // Hyprland-side config: only the pills opt in, and blur strength is the
         // compositor's own setting.
-        BackgroundEffect.blurRegion: Region {
-            Region { item: archButton; radius: archButton.height / 2 }
-            Region { item: notifPill; radius: Math.min(notifPill.height / 2, Theme.radiusXl) }
-            Region { item: statusPill; radius: Math.min(statusPill.height / 2, Theme.radiusXl) }
+        Region {
+            id: pillBlurRegion
+            Region { item: archButton; radius: Math.min(archButton.height / 2, Theme.radiusPill) }
+            Region { item: notifPill; radius: panel.notifOpen ? Theme.radiusXl : Math.min(notifPill.height / 2, Theme.radiusPill) }
+            Region { item: statusPill; radius: panel.statusOpen ? Theme.radiusXl : Math.min(statusPill.height / 2, Theme.radiusPill) }
         }
+
+        BackgroundEffect.blurRegion: Theme.qmlBlur ? pillBlurRegion : null
 
         // Closed: only the bar row takes input. Open: the whole surface does,
         // so a click outside the pill can close it.
         mask: panel.notifOpen || panel.statusOpen ? null : barMask
-        // Grab the keyboard while the launcher is open so typing lands in the search field.
+        // Grab the keyboard while the launcher or profile picker is open so typing lands in its search field.
         // Do not set `focusable` too: it forces OnDemand, which waits for a click.
-        WlrLayershell.keyboardFocus: panel.notifOpen && notifPill.page === "launcher"
+        WlrLayershell.keyboardFocus: panel.notifOpen && (notifPill.page === "launcher" || notifPill.page === "profiles")
             ? WlrKeyboardFocus.Exclusive
             : WlrKeyboardFocus.None
 
@@ -127,9 +138,9 @@ ShellRoot {
         Region {
             id: barMask
             x: 0
-            y: panel.implicitHeight - 56
+            y: panel.implicitHeight - Theme.barRowHeight
             width: panel.width
-            height: 56
+            height: Theme.barRowHeight
         }
 
         MouseArea {
@@ -146,7 +157,7 @@ ShellRoot {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: 56
+            height: Theme.barRowHeight
             spacing: Theme.gapMd
 
             ArchButton {
@@ -160,7 +171,7 @@ ShellRoot {
             // Slot keeps the layout spacing; the real pill is drawn above it.
             Item {
                 id: notifSlot
-                Layout.preferredWidth: 620
+                Layout.preferredWidth: Theme.barSlotWidth
                 Layout.preferredHeight: Theme.pillHeight
             }
 
@@ -178,7 +189,7 @@ ShellRoot {
             open: panel.notifOpen
             x: notifSlot.x
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 4
+            anchors.bottomMargin: Theme.barMarginBottom
             onClicked: panel.openPage(Notifications.count > 0 ? "notifications" : "palette")
             onCloseRequested: panel.notifOpen = false
         }
@@ -188,7 +199,7 @@ ShellRoot {
             open: panel.statusOpen
             x: panel.width - width
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 4
+            anchors.bottomMargin: Theme.barMarginBottom
             onClicked: panel.toggleStatus()
         }
     }

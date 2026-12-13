@@ -16,7 +16,7 @@ Item {
     signal clicked
 
     width: Math.ceil(barContent.implicitWidth + Theme.pad * 2)
-    readonly property int maxExpandedHeight: 820
+    readonly property int maxExpandedHeight: Theme.statusMaxHeight
     readonly property int expandedHeight: Math.min(maxExpandedHeight, Theme.pillHeight + Theme.padLg * 2 + statusBody.implicitHeight)
     height: open ? expandedHeight : Theme.pillHeight
     clip: true
@@ -89,7 +89,7 @@ Item {
     // One surface for both states: the bar grows upward, bar content stays put.
     Rectangle {
         anchors.fill: parent
-        radius: root.open ? Theme.radiusXl : height / 2
+        radius: root.open ? Theme.radiusXl : Math.min(height / 2, Theme.radiusPill)
         color: Theme.backgroundTranslucent
         border.width: 1
         border.color: Theme.border
@@ -141,7 +141,7 @@ Item {
         // system tray
         RowLayout {
             id: trayRow
-            spacing: 8
+            spacing: Theme.gap
             visible: SystemTray.items.values.length > 0
 
             Repeater {
@@ -150,8 +150,8 @@ Item {
                 Item {
                     id: trayItem
                     required property SystemTrayItem modelData
-                    Layout.preferredWidth: 20
-                    Layout.preferredHeight: 20
+                    Layout.preferredWidth: Theme.iconLauncher
+                    Layout.preferredHeight: Theme.iconLauncher
                     Layout.alignment: Qt.AlignVCenter
                     visible: modelData.status !== Status.Passive
 
@@ -192,21 +192,21 @@ Item {
         }
 
         // Subtle divider (only visible when tray has icons)
-        Rectangle {
-            visible: trayRow.visible
-            Layout.preferredWidth: 1
-            Layout.preferredHeight: 16
-            Layout.alignment: Qt.AlignVCenter
-            color: Qt.alpha(Theme.text, 0.15)
-        }
+        // Rectangle {
+        //     visible: trayRow.visible
+        //     Layout.preferredWidth: 1
+        //     Layout.preferredHeight: 16
+        //     Layout.alignment: Qt.AlignVCenter
+        //     color: Qt.alpha(Theme.text, 0.15)
+        // }
 
         // cpu / ram / gpu
         RowLayout {
-            spacing: 10
+            spacing: Theme.gapMd
 
             // CPU
             RowLayout {
-                spacing: 4
+                spacing: Theme.gapXs
                 Text {
                     text: "memory"
                     font.family: "Material Symbols Rounded"
@@ -216,7 +216,7 @@ Item {
                     font.variableAxes: ({
                             "FILL": 1
                         })
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.iconBar
                     color: root.cpuPct >= 85 ? Theme.danger : Theme.accent
                 }
                 Text {
@@ -230,7 +230,7 @@ Item {
 
             // RAM
             RowLayout {
-                spacing: 4
+                spacing: Theme.gapXs
                 Text {
                     text: "storage"
                     font.family: "Material Symbols Rounded"
@@ -240,7 +240,7 @@ Item {
                     font.variableAxes: ({
                             "FILL": 1
                         })
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.iconBar
                     color: root.ramPct >= 85 ? Theme.danger : Theme.accent
                 }
                 Text {
@@ -254,7 +254,7 @@ Item {
 
             // GPU
             RowLayout {
-                spacing: 4
+                spacing: Theme.gapXs
                 Text {
                     text: "monitor"
                     font.family: "Material Symbols Rounded"
@@ -264,7 +264,7 @@ Item {
                     font.variableAxes: ({
                             "FILL": 1
                         })
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.iconBar
                     color: root.gpuPct >= 85 ? Theme.danger : Theme.accent
                 }
                 Text {
@@ -311,7 +311,7 @@ Item {
 
         // battery
         RowLayout {
-            spacing: 6
+            spacing: Theme.gapXs
 
             Text {
                 Layout.alignment: Qt.AlignVCenter
@@ -324,7 +324,7 @@ Item {
                 font.variableAxes: ({
                         "FILL": 1
                     })
-                font.pixelSize: 16
+                font.pixelSize: Theme.fontSubtitle
                 color: Theme.good
             }
 
@@ -339,14 +339,14 @@ Item {
 
             Item {
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 32
-                implicitHeight: 16
+                implicitWidth: Theme.iconBar * 2 + 2
+                implicitHeight: Theme.fontSubtitle
 
                 Rectangle {
                     id: body
                     width: parent.width - 4
                     height: parent.height
-                    radius: 4
+                    radius: Theme.radiusXs
                     color: "transparent"
                     border.width: 1.5
                     border.color: root.plugged ? Theme.good : Theme.muted

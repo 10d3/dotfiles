@@ -32,7 +32,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: "Material Symbols Rounded"
                 font.features: ({ "liga": 1 })
-                font.pixelSize: 40
+                font.pixelSize: Theme.fontClock + 2
             }
 
             Text {
@@ -61,7 +61,7 @@ ColumnLayout {
             required property var modelData
 
             width: ListView.view.width
-            implicitHeight: cardCol.implicitHeight + 20
+            implicitHeight: cardCol.implicitHeight + Theme.pad * 2
             radius: Theme.radiusMd
             color: cardHover.containsMouse ? Theme.elev2 : Theme.elev1
             border.width: 1
@@ -86,8 +86,8 @@ ColumnLayout {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: 10
-                spacing: 6
+                anchors.margins: Theme.pad
+                spacing: Theme.gap
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -119,9 +119,9 @@ ColumnLayout {
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         visible: cardHover.containsMouse
-                        implicitWidth: 22
-                        implicitHeight: 22
-                        radius: 11
+                        implicitWidth: Theme.fontTitle + Theme.gap
+                        implicitHeight: Theme.fontTitle + Theme.gap
+                        radius: height / 2
                         color: closeHover.containsMouse ? Theme.hover : "transparent"
 
                         Text {
@@ -130,7 +130,7 @@ ColumnLayout {
                             color: Theme.muted
                             font.family: "Material Symbols Rounded"
                             font.features: ({ "liga": 1 })
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fontTitle
                         }
 
                         MouseArea {
@@ -176,8 +176,8 @@ ColumnLayout {
 
                         delegate: Rectangle {
                             required property var modelData
-                            implicitWidth: actionText.implicitWidth + 20
-                            implicitHeight: 26
+                            implicitWidth: actionText.implicitWidth + Theme.padLg + Theme.gapXs
+                            implicitHeight: Theme.fontTitle + Theme.pad
                             radius: Theme.radiusSm
                             color: actionHover.containsMouse ? Theme.accentSoft : Theme.elev2
                             border.width: 1

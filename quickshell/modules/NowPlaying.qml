@@ -16,26 +16,28 @@ Item {
     }
 
     Rectangle {
-        implicitHeight: 88
-        width: 420
+        implicitHeight: Theme.lockCardHeight
+        width: Theme.lockCardWidth
         // anchors.right: parent.right
         // anchors.left: parent.right
         anchors.top: parent.top
         // anchors.rightMargin: 48
-        anchors.topMargin: 48
+        anchors.topMargin: Theme.lockCardTopMargin
         anchors.horizontalCenter: parent.horizontalCenter
         visible: root.player !== null && root.player.trackTitle !== ""
         radius: Theme.radiusLg
-        color: "#73000000"
+        color: Theme.qmlBlur ? "#73000000" : Theme.background
+        border.width: Theme.qmlBlur ? 0 : 1
+        border.color: Theme.border
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 12
+            anchors.margins: Theme.pad
+            spacing: Theme.pad
 
             ClippingRectangle {
-                Layout.preferredWidth: 64
-                Layout.preferredHeight: 64
+                Layout.preferredWidth: Theme.lockCardArt
+                Layout.preferredHeight: Theme.lockCardArt
                 Layout.alignment: Qt.AlignVCenter
                 radius: Theme.radiusMd
                 color: Theme.elev2
@@ -55,30 +57,30 @@ Item {
                     font.features: ({
                             "liga": 1
                         })
-                    font.pixelSize: 24
+                    font.pixelSize: Theme.fontGreeting
                     color: Theme.muted
                 }
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 8
+                spacing: Theme.gap
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: Theme.gapMd
 
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: 2
+                        spacing: Theme.gapXxs
 
                         Text {
                             Layout.fillWidth: true
                             text: root.player ? root.player.trackTitle : ""
                             color: Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 18
+                            font.pixelSize: Theme.fontSearch
                             font.weight: Theme.weightDemiBold
                             elide: Text.ElideRight
                         }
@@ -88,14 +90,14 @@ Item {
                             text: root.player && root.player.trackArtist ? root.player.trackArtist : "Unknown artist"
                             color: Theme.muted
                             font.family: Theme.fontFamily
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fontTitle
                             elide: Text.ElideRight
                         }
                     }
 
                     RowLayout {
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: 4
+                        spacing: Theme.gapXs
 
                         MediaButton {
                             icon: "\ue5a4"
@@ -131,14 +133,14 @@ Item {
                 Rectangle {
                     id: progressTrack
                     Layout.fillWidth: true
-                    implicitHeight: 4
-                    radius: 2
+                    implicitHeight: Theme.gapXs
+                    radius: height / 2
                     color: Theme.track
 
                     Rectangle {
                         width: parent.width * (root.player && root.player.length > 0 ? Math.max(0, Math.min(1, root.player.position / root.player.length)) : 0)
                         height: parent.height
-                        radius: 2
+                        radius: height / 2
                         color: Theme.accent
                     }
                 }

@@ -1,0 +1,150 @@
+{
+  "name": "mac",
+  "title": "Mac (Liquid Glass & Squircles)",
+  "description": "Apple 8-pt concentric grid, 16:10 viewport proportions, Hyprland rounding_power=4.0 squircles, and QML liquid glass.",
+  "ratio": 1.6,
+  "radius": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 28,
+    "pill": 26
+  },
+  "gap": {
+    "xxs": 2,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16
+  },
+  "pad": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16
+  },
+  "font": {
+    "badge": 10,
+    "caption": 11,
+    "body": 12,
+    "bar": 12,
+    "label": 13,
+    "title": 14,
+    "heading": 15,
+    "subtitle": 16,
+    "search": 18,
+    "section": 20,
+    "mediaTitle": 22,
+    "greeting": 24,
+    "clockSm": 32,
+    "clock": 38,
+    "timer": 50,
+    "display": 64,
+    "lockClock": 400
+  },
+  "icon": {
+    "bar": 15,
+    "tile": 18,
+    "launcher": 20,
+    "media": 36,
+    "mediaPrimary": 44,
+    "tileBig": 46
+  },
+  "bar": {
+    "height": 52,
+    "rowHeight": 68,
+    "marginBottom": 8,
+    "marginX": 160,
+    "exclusiveZone": 68,
+    "slotWidth": 600,
+    "pillWidth": 520,
+    "launcherWidth": 960,
+    "launcherGridHeight": 580,
+    "launcherCellHeight": 116,
+    "launcherAppIcon": 76,
+    "drawerMaxHeight": 832,
+    "statusMaxHeight": 832,
+    "windowHeight": 960
+  },
+  "lock": {
+    "cardWidth": 400,
+    "cardHeight": 88,
+    "cardArt": 64,
+    "cardTopMargin": 48,
+    "inputWidth": 260,
+    "inputHeight": 48,
+    "inputBottomMargin": 80,
+    "clockTopMargin": 160
+  },
+  "card": {
+    "quickTileHeight": 84,
+    "deviceRowHeight": 40,
+    "powerTileHeight": 56,
+    "mediaCardHeight": 112,
+    "mediaCardArt": 88
+  },
+  "anim": {
+    "fast": 120,
+    "normal": 200,
+    "slow": 280,
+    "spring": 360,
+    "lockFadeIn": 600,
+    "lockFadeOut": 480
+  },
+  "hypr": {
+    "rounding": 16,
+    "roundingPower": 4.0,
+    "gapsIn": 6,
+    "gapsOut": 12,
+    "borderSize": 1,
+    "dimInactive": true,
+    "dimStrength": 0.06,
+    "blur": {
+      "enabled": true,
+      "size": 6,
+      "passes": 2,
+      "vibrancy": 0.25
+    }
+  },
+  "kitty": {
+    "fontSize": 12,
+    "padX": 16,
+    "padY": 12,
+    "marginX": 4,
+    "marginY": 4,
+    "cellHeightPct": 12
+  },
+  "ghostty": {
+    "fontSize": 11,
+    "padX": 16,
+    "padY": 12,
+    "cellHeightPct": 12
+  },
+  "waybar": {
+    "fontSize": 12,
+    "windowFontSize": 12,
+    "windowRadius": 16,
+    "tooltipRadius": 12,
+    "workspacesRadius": 16,
+    "buttonRadius": 12,
+    "moduleRadius": 12,
+    "modulePadX": 12,
+    "windowPadX": 16,
+    "marginY": 4,
+    "marginX": 4
+  },
+  "hyprlock": {
+    "imageSize": 240,
+    "borderSize": 3,
+    "clockSize": 84,
+    "dateSize": 18,
+    "inputWidth": 260,
+    "inputHeight": 48,
+    "outlineThickness": 2,
+    "rounding": 24
+  },
+  "qml": {
+    "blur": true,
+    "surfaceAlpha": 0.72
+  }
+}

@@ -8,9 +8,9 @@ Rectangle {
     property color accentColor: Theme.text // hover tint
     signal activated
 
-    implicitWidth: primary ? 44 : 36
-    implicitHeight: primary ? 44 : 36
-    radius: width / 2
+    implicitWidth: primary ? Theme.iconMediaPrimary : Theme.iconMedia
+    implicitHeight: primary ? Theme.iconMediaPrimary : Theme.iconMedia
+    radius: Math.min(width / 2, Theme.radiusPill)
 
     color: primary ? (hover.containsMouse ? Theme.accent : Theme.accentSoft) : (hover.containsMouse ? Qt.alpha(button.accentColor, 0.16) : "transparent")
 
@@ -36,7 +36,7 @@ Rectangle {
         font.features: ({
                 "liga": 1
             })
-        font.pixelSize: button.primary ? 24 : 20
+        font.pixelSize: button.primary ? Theme.fontGreeting : Theme.iconLauncher
 
         color: button.primary ? (hover.containsMouse ? Theme.accentText : Theme.accent) : (hover.containsMouse ? button.accentColor : Theme.subtext)
 

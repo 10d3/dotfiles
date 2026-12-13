@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
 import QtQuick
+import "../theme"
 
 // the lock screen surface, shared by lock-test.qml (as a window) and lock.qml
 // (as the real session lock).
@@ -15,7 +16,7 @@ Item {
     NumberAnimation on opacity {
         from: 0
         to: 1
-        duration: 650
+        duration: Theme.animLockFadeIn
         easing.type: Easing.OutCubic
     }
 
@@ -24,7 +25,7 @@ Item {
         target: root
         property: "opacity"
         to: 0
-        duration: 550
+        duration: Theme.animLockFadeOut
         onFinished: root.authenticated()
     }
 
@@ -72,12 +73,12 @@ Item {
     Text {
         id: clockText
         text: root.time
-        font.pixelSize: 440
+        font.pixelSize: Theme.fontLockClock
         font.bold: true
         color: "white"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 180
+        anchors.topMargin: Theme.lockClockTopMargin
     }
 
     // the same image with the background removed, drawn last so the subject
@@ -90,15 +91,15 @@ Item {
 
     Rectangle {
         id: playingCard
-        width: 260
-        height: 48
-        radius: 24
-        color: "#73000000"
+        width: Theme.lockInputWidth
+        height: Theme.lockInputHeight
+        radius: Math.min(height / 2, Theme.radiusPill)
+        color: Theme.qmlBlur ? "#73000000" : Theme.background
         border.width: 1
-        border.color: "#33ffffff"
+        border.color: Theme.qmlBlur ? "#33ffffff" : Theme.border
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 80
+        anchors.bottomMargin: Theme.lockInputBottomMargin
 
         // wrong password: wobble the field out and back
         SequentialAnimation {
@@ -108,50 +109,50 @@ Item {
                 target: playingCard
                 property: "anchors.horizontalCenterOffset"
                 to: -12
-                duration: 60
+                duration: Math.round(Theme.animFast / 2)
             }
             NumberAnimation {
                 target: playingCard
                 property: "anchors.horizontalCenterOffset"
                 to: 12
-                duration: 60
+                duration: Math.round(Theme.animFast / 2)
             }
             NumberAnimation {
                 target: playingCard
                 property: "anchors.horizontalCenterOffset"
                 to: -12
-                duration: 60
+                duration: Math.round(Theme.animFast / 2)
             }
             NumberAnimation {
                 target: playingCard
                 property: "anchors.horizontalCenterOffset"
                 to: 0
-                duration: 60
+                duration: Math.round(Theme.animFast / 2)
             }
         }
 
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 16
+            anchors.leftMargin: Theme.padLg
             anchors.verticalCenter: parent.verticalCenter
             text: "Password"
             color: "#80ffffff"
-            font.pixelSize: 16
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Theme.fontSubtitle
+            font.family: Theme.fontMono
             visible: pw.text.length === 0
         }
 
         TextInput {
             id: pw
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.leftMargin: Theme.padLg
+            anchors.rightMargin: Theme.padLg
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
             focus: true
             color: "white"
-            font.pixelSize: 18
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Theme.fontSearch
+            font.family: Theme.fontMono
             onAccepted: pam.start()
         }
     }
@@ -185,9 +186,9 @@ Item {
         id: status
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 30
+        anchors.bottomMargin: Theme.padLg + Theme.pad + 2
         color: "white"
-        font.pixelSize: 14
+        font.pixelSize: Theme.fontTitle
     }
 
     NowPlaying {

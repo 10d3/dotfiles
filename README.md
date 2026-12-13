@@ -1,6 +1,6 @@
 # Dotfiles
 
-My Hyprland rice. Mostly quickshell and wallust, with kitty, rofi, neovim and a
+My Hyprland rice. Mostly quickshell and wallust, with kitty, ghostty, neovim and a
 few small scripts around them.
 
 This is a work in progress. I use it every day and the configs run, but a fair
@@ -43,13 +43,13 @@ the real session lock.
 - `quickshell/` the bar, its drawers, and the lockscreen
 - `wallust/` colour theming, palettes pulled from the wallpaper
 - `wallpaper-picker/` the wallpaper picker, vendored (see credits)
-- `kitty/`, `ghostty/`, `rofi/`, `nvim/`, `neofetch/` terminal and editor bits
+- `kitty/`, `ghostty/`, `nvim/`, `neofetch/` terminal and editor bits
 - `systemd/` user units for the wallpaper daemon and friends
 
 ## Setup
 
 Symlink or copy the folders you want into `~/.config/`. You'll need Hyprland,
-quickshell, kitty, rofi, neovim, wallust and awww. Fonts are JetBrainsMono Nerd
+quickshell, kitty, ghostty, neovim, wallust and awww. Fonts are JetBrainsMono Nerd
 Font, icons are Material Symbols Rounded.
 
 ## AI tooling

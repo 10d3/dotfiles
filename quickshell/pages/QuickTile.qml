@@ -16,7 +16,7 @@ Rectangle {
     signal expandRequested
 
     Layout.fillWidth: true
-    implicitHeight: 80
+    implicitHeight: Theme.quickTileHeight
     radius: Theme.radiusLg
     color: !available ? Theme.elev1 : hover.containsMouse ? Theme.elev2 : Theme.elev1
     border.width: 1
@@ -59,7 +59,7 @@ Rectangle {
             font.variableAxes: ({
                     "FILL": 1
                 })
-            font.pixelSize: 20
+            font.pixelSize: Theme.iconTileBig
             color: root.active ? Theme.accent : Theme.muted
             Behavior on color {
                 ColorAnimation {
@@ -71,7 +71,7 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: Theme.gapXxs
 
             Text {
                 text: root.title
@@ -95,8 +95,8 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 28
-            implicitHeight: 28
+            implicitWidth: Theme.iconTile + Theme.gap + 2
+            implicitHeight: Theme.iconTile + Theme.gap + 2
             radius: Theme.radiusSm
             visible: root.available
             color: chev.containsMouse ? Theme.hover : "transparent"
@@ -116,7 +116,7 @@ Rectangle {
                 font.variableAxes: ({
                         "FILL": 1
                     })
-                font.pixelSize: 18
+                font.pixelSize: Theme.iconTile
                 color: Theme.subtext
                 rotation: root.expanded ? 180 : 0
                 Behavior on rotation {

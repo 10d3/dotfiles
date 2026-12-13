@@ -6,13 +6,13 @@ Rectangle {
     id: root
     default property alias content: inner.data
 
-    implicitHeight: 46
-    implicitWidth: inner.implicitWidth + 24
-    radius: height / 2
+    implicitHeight: Theme.pillHeight
+    implicitWidth: inner.implicitWidth + Theme.pad * 2
+    radius: Math.min(height / 2, Theme.radiusPill)
 
     color: Theme.backgroundTranslucent
-    border.width: 1
-    border.color: Theme.border
+    border.width: 0
+    // border.color: Theme.border
 
     Item {
         id: inner

@@ -9,12 +9,12 @@ import "../pages"
 Item {
     id: root
     property bool open: false
-    property string page: "palette" // "palette" | "notifications" | "launcher"
+    property string page: "palette" // "palette" | "notifications" | "launcher" | "profiles"
     signal clicked
     signal closeRequested
 
-    width: root.open && root.page === "launcher" ? 970 : 520
-    readonly property int maxExpandedHeight: 940
+    width: root.open && root.page === "launcher" ? Theme.launcherWidth : Theme.pillWidth
+    readonly property int maxExpandedHeight: Theme.drawerMaxHeight
     // Room for the page tabs, when they are showing.
     readonly property int chromeHeight: tabBar.visible ? tabBar.height + Theme.gap : 0
     readonly property int expandedHeight: Math.min(maxExpandedHeight, Theme.padLg * 2 + chromeHeight + body.implicitHeight)
@@ -46,7 +46,7 @@ Item {
     // One surface for both states: the pill itself grows upward.
     Rectangle {
         anchors.fill: parent
-        radius: root.open ? Theme.radiusXl : height / 2
+        radius: root.open ? Theme.radiusXl : Math.min(height / 2, Theme.radiusPill)
         color: Theme.backgroundTranslucent
         border.width: 1
         border.color: Theme.border
@@ -61,30 +61,30 @@ Item {
     // Page switcher — flip between notifications and quick settings without closing.
     RowLayout {
         id: tabBar
-        visible: root.open && root.page !== "launcher"
+        visible: root.open && root.page !== "launcher" && root.page !== "profiles"
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.topMargin: Theme.padLg
         anchors.leftMargin: Theme.padLg
         anchors.rightMargin: Theme.padLg
-        height: 30
+        height: Math.max(28, Theme.fontCaption + Theme.padLg + 3)
         spacing: Theme.gap
 
         Rectangle {
             id: notifTab
             readonly property bool on: root.page === "notifications"
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: notifTabRow.implicitWidth + 22
-            implicitHeight: 30
-            radius: height / 2
+            implicitWidth: notifTabRow.implicitWidth + Theme.padLg + Theme.gap
+            implicitHeight: tabBar.height
+            radius: Math.min(height / 2, Theme.radiusPill)
             color: on ? Theme.accentSoft : notifTabHover.containsMouse ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
             RowLayout {
                 id: notifTabRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Theme.gapXs
 
                 Text {
                     text: "Notifications"
@@ -96,9 +96,9 @@ Item {
 
                 Rectangle {
                     visible: Notifications.count > 0
-                    implicitWidth: Math.max(16, tabCount.implicitWidth + 10)
-                    implicitHeight: 16
-                    radius: 8
+                    implicitWidth: Math.max(16, tabCount.implicitWidth + Theme.gap)
+                    implicitHeight: Theme.fontBadge + 6
+                    radius: height / 2
                     color: notifTab.on ? Theme.accent : Theme.elev2
 
                     Text {
@@ -126,9 +126,9 @@ Item {
             id: quickTab
             readonly property bool on: root.page === "palette"
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: quickTabText.implicitWidth + 22
-            implicitHeight: 30
-            radius: height / 2
+            implicitWidth: quickTabText.implicitWidth + Theme.padLg + Theme.gap
+            implicitHeight: tabBar.height
+            radius: Math.min(height / 2, Theme.radiusPill)
             color: on ? Theme.accentSoft : quickTabHover.containsMouse ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -157,9 +157,9 @@ Item {
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
             visible: root.page === "notifications"
-            implicitWidth: 28
-            implicitHeight: 28
-            radius: height / 2
+            implicitWidth: tabBar.height - 2
+            implicitHeight: tabBar.height - 2
+            radius: Math.min(height / 2, Theme.radiusPill)
             color: Notifications.dnd ? Theme.accentSoft : dndHover.containsMouse ? Theme.hover : Theme.elev2
             border.width: 1
             border.color: Notifications.dnd ? Theme.accentLine : Theme.border
@@ -172,7 +172,7 @@ Item {
                 font.family: "Material Symbols Rounded"
                 font.features: ({ "liga": 1 })
                 font.variableAxes: ({ "FILL": 1 })
-                font.pixelSize: 15
+                font.pixelSize: Theme.iconBar
             }
 
             MouseArea {
@@ -187,9 +187,9 @@ Item {
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
             visible: root.page === "notifications" && Notifications.count > 0
-            implicitWidth: clearText.implicitWidth + 20
-            implicitHeight: 28
-            radius: height / 2
+            implicitWidth: clearText.implicitWidth + Theme.padLg + Theme.gapXs
+            implicitHeight: tabBar.height - 2
+            radius: Math.min(height / 2, Theme.radiusPill)
             color: clearHover.containsMouse ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -228,7 +228,7 @@ Item {
         anchors.bottomMargin: Theme.padLg
         clip: true
 
-        sourceComponent: root.page === "notifications" ? notificationsPage : root.page === "launcher" ? launcherPage : palettePage
+        sourceComponent: root.page === "notifications" ? notificationsPage : root.page === "launcher" ? launcherPage : root.page === "profiles" ? profilesPage : palettePage
 
         onLoaded: {
             if (visible) {
@@ -265,6 +265,11 @@ Item {
         LauncherPage {}
     }
 
+    Component {
+        id: profilesPage
+        ProfilesPage {}
+    }
+
     RowLayout {
         id: summaryRow
         visible: !root.open
@@ -273,21 +278,21 @@ Item {
         anchors.bottom: parent.bottom
         anchors.leftMargin: Theme.pad
         anchors.rightMargin: Theme.pad
-        anchors.bottomMargin: 4
-        height: 40
+        anchors.bottomMargin: Theme.barMarginBottom
+        height: Math.max(24, Theme.pillHeight - Theme.barMarginBottom * 2)
         spacing: Theme.gap
 
         Text {
             visible: !Notifications.latest
             text: "✦"
             color: Theme.accent
-            font.pixelSize: 16
+            font.pixelSize: Theme.fontSubtitle
             font.family: Theme.fontFamily
         }
 
         IconImage {
             visible: Notifications.latest
-            implicitSize: 32
+            implicitSize: Math.max(24, Theme.pillHeight - Theme.padLg)
             source: Notifications.latest ? Quickshell.iconPath(Notifications.latest.appIcon, "dialog-information") : ""
         }
 

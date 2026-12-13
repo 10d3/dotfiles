@@ -1,0 +1,150 @@
+{
+  "name": "halo",
+  "title": "Halo (Golden Ratio)",
+  "description": "Fibonacci pixel lattice + Half-Golden typography scale anchored to phi = 1.6180339887.",
+  "ratio": 1.6180339887,
+  "radius": {
+    "xs": 5,
+    "sm": 8,
+    "md": 13,
+    "lg": 21,
+    "xl": 34,
+    "pill": 27
+  },
+  "gap": {
+    "xxs": 2,
+    "xs": 3,
+    "sm": 5,
+    "md": 8,
+    "lg": 13
+  },
+  "pad": {
+    "sm": 8,
+    "md": 13,
+    "lg": 21
+  },
+  "font": {
+    "badge": 9,
+    "caption": 11,
+    "body": 12,
+    "bar": 12,
+    "label": 15,
+    "title": 15,
+    "heading": 15,
+    "subtitle": 17,
+    "search": 17,
+    "section": 20,
+    "mediaTitle": 20,
+    "greeting": 24,
+    "clockSm": 32,
+    "clock": 38,
+    "timer": 53,
+    "display": 62,
+    "lockClock": 377
+  },
+  "icon": {
+    "bar": 16,
+    "tile": 21,
+    "launcher": 21,
+    "media": 34,
+    "mediaPrimary": 55,
+    "tileBig": 55
+  },
+  "bar": {
+    "height": 55,
+    "rowHeight": 71,
+    "marginBottom": 8,
+    "marginX": 144,
+    "exclusiveZone": 68,
+    "slotWidth": 610,
+    "pillWidth": 520,
+    "launcherWidth": 987,
+    "launcherGridHeight": 585,
+    "launcherCellHeight": 117,
+    "launcherAppIcon": 72,
+    "drawerMaxHeight": 841,
+    "statusMaxHeight": 841,
+    "windowHeight": 960
+  },
+  "lock": {
+    "cardWidth": 377,
+    "cardHeight": 89,
+    "cardArt": 55,
+    "cardTopMargin": 55,
+    "inputWidth": 233,
+    "inputHeight": 55,
+    "inputBottomMargin": 89,
+    "clockTopMargin": 144
+  },
+  "card": {
+    "quickTileHeight": 89,
+    "deviceRowHeight": 42,
+    "powerTileHeight": 55,
+    "mediaCardHeight": 115,
+    "mediaCardArt": 89
+  },
+  "anim": {
+    "fast": 110,
+    "normal": 180,
+    "slow": 290,
+    "spring": 290,
+    "lockFadeIn": 470,
+    "lockFadeOut": 290
+  },
+  "hypr": {
+    "rounding": 21,
+    "roundingPower": 2,
+    "gapsIn": 5,
+    "gapsOut": 16,
+    "borderSize": 1,
+    "dimInactive": true,
+    "dimStrength": 0.08,
+    "blur": {
+      "enabled": true,
+      "size": 3,
+      "passes": 2,
+      "vibrancy": 0.146
+    }
+  },
+  "kitty": {
+    "fontSize": 12,
+    "padX": 21,
+    "padY": 13,
+    "marginX": 5,
+    "marginY": 3,
+    "cellHeightPct": 27
+  },
+  "ghostty": {
+    "fontSize": 11,
+    "padX": 21,
+    "padY": 13,
+    "cellHeightPct": 27
+  },
+  "waybar": {
+    "fontSize": 12,
+    "windowFontSize": 11,
+    "windowRadius": 21,
+    "tooltipRadius": 13,
+    "workspacesRadius": 21,
+    "buttonRadius": 13,
+    "moduleRadius": 13,
+    "modulePadX": 13,
+    "windowPadX": 21,
+    "marginY": 5,
+    "marginX": 3
+  },
+  "hyprlock": {
+    "imageSize": 233,
+    "borderSize": 3,
+    "clockSize": 78,
+    "dateSize": 17,
+    "inputWidth": 233,
+    "inputHeight": 55,
+    "outlineThickness": 2,
+    "rounding": 21
+  },
+  "qml": {
+    "blur": false,
+    "surfaceAlpha": 1.0
+  }
+}

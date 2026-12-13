@@ -12,7 +12,7 @@ Rectangle {
     property bool active: false
     signal clicked()
 
-    implicitHeight: 40
+    implicitHeight: Theme.deviceRowHeight
     radius: Theme.radiusSm
     color: active ? Theme.accentSoft : hover.containsMouse ? Theme.elev2 : "transparent"
     Behavior on color { ColorAnimation { duration: Theme.anim } }
@@ -29,14 +29,14 @@ Rectangle {
             font.family: "Material Symbols Rounded"
             font.features: ({ "liga": 1 })
             font.variableAxes: ({ "FILL": 1 })
-            font.pixelSize: 18
+            font.pixelSize: Theme.iconTile
             color: root.active ? Theme.accent : Theme.muted
         }
 
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: Theme.gapXxs
 
             Text {
                 Layout.fillWidth: true
@@ -68,7 +68,7 @@ Rectangle {
             font.family: "Material Symbols Rounded"
             font.features: ({ "liga": 1 })
             font.variableAxes: ({ "FILL": 1 })
-            font.pixelSize: 18
+            font.pixelSize: Theme.iconTile
             color: Theme.accent
         }
     }

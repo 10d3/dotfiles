@@ -11,7 +11,7 @@ ColumnLayout {
 
     signal closeRequested
 
-    readonly property int barHeight: 56
+    readonly property int barHeight: Theme.pillHeight + Theme.gap
     readonly property int barBottomGap: 0   // bar rests on the panel's inner padding (padLg via body margins)
 
     Component.onCompleted: root.forceFocus()
@@ -52,7 +52,7 @@ ColumnLayout {
     TextField {
         id: search
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
+        Layout.preferredHeight: Theme.pillHeight + Theme.gapXs
         placeholderText: "Search apps"
         color: Theme.text
         placeholderTextColor: Theme.muted
@@ -61,7 +61,7 @@ ColumnLayout {
         font.weight: Theme.weightMedium
         font.letterSpacing: Theme.trackingTight
 
-        leftPadding: Theme.padLg + 18 + Theme.gap
+        leftPadding: Theme.padLg + Theme.iconTile + Theme.gap
         rightPadding: Theme.padLg
         selectByMouse: true
         focus: true
@@ -79,7 +79,7 @@ ColumnLayout {
                 text: "\ue30c"
                 font.family: "Phosphor-Fill"
                 font.features: ({ "liga": 1 })
-                font.pixelSize: 18
+                font.pixelSize: Theme.iconTile
                 color: search.activeFocus ? Theme.accentLine : Theme.muted
             }
         }
@@ -98,9 +98,9 @@ ColumnLayout {
     Item {
         id: gridArea
         Layout.fillWidth: true
-        Layout.preferredHeight: 720 + root.spacing + root.barHeight   // 6 * cellHeight, no half-row sliver
-        Layout.minimumHeight: 720 + root.spacing + root.barHeight
-        Layout.maximumHeight: 720 + root.spacing + root.barHeight
+        Layout.preferredHeight: Theme.launcherGridHeight + root.spacing + root.barHeight   // exact row multiple, no half-row sliver
+        Layout.minimumHeight: Theme.launcherGridHeight + root.spacing + root.barHeight
+        Layout.maximumHeight: Theme.launcherGridHeight + root.spacing + root.barHeight
 
         GridView {
             id: grid
@@ -109,7 +109,7 @@ ColumnLayout {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             cellWidth: width / 6
-            cellHeight: 120
+            cellHeight: Theme.launcherCellHeight
             model: root.apps
             currentIndex: 0
             keyNavigationWraps: true
@@ -151,13 +151,13 @@ ColumnLayout {
                         id: icon
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: Theme.gap
-                        implicitSize: 80
+                        implicitSize: Theme.launcherAppIcon
                         source: root.iconSource(modelData)
                     }
 
                     Text {
                         anchors.top: icon.bottom
-                        anchors.topMargin: Theme.gap - 2
+                        anchors.topMargin: Math.max(2, Theme.gap - 2)
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 2 * Theme.gap
                         text: modelData.name
