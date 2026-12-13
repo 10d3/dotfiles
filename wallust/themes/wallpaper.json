@@ -1,26 +1,26 @@
 {
   "name": "Wallpaper",
   "special": {
-    "background": "#24282a",
-    "foreground": "#f3f3d5",
-    "cursor": "#82b09e"
+    "background": "#141618",
+    "foreground": "#e9e4de",
+    "cursor": "#a59ba4"
   },
   "colors": {
-    "color0": "#494e50",
-    "color1": "#433c1b",
-    "color2": "#116e66",
-    "color3": "#8c8554",
-    "color4": "#778ea1",
-    "color5": "#64b495",
-    "color6": "#dedc87",
-    "color7": "#e6e5bb",
-    "color8": "#a1a083",
-    "color9": "#433c1b",
-    "color10": "#116e66",
-    "color11": "#8c8554",
-    "color12": "#778ea1",
-    "color13": "#64b495",
-    "color14": "#dedc87",
-    "color15": "#e6e5bb"
+    "color0": "#3b3d40",
+    "color1": "#523016",
+    "color2": "#605269",
+    "color3": "#306a98",
+    "color4": "#5f6d5c",
+    "color5": "#a86b32",
+    "color6": "#c1b1a1",
+    "color7": "#d8d0c8",
+    "color8": "#97918c",
+    "color9": "#523016",
+    "color10": "#605269",
+    "color11": "#306a98",
+    "color12": "#5f6d5c",
+    "color13": "#a86b32",
+    "color14": "#c1b1a1",
+    "color15": "#d8d0c8"
   }
 }

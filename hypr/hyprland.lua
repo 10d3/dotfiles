@@ -1,6 +1,6 @@
 -- ── wallust template for Hyprland ────────────────────────
 -- Slot mapping: see templates/waybar.css header
--- Colors used: 140,133,84 (yellow), 73,78,80 (crust)
+-- Colors used: 48,106,152 (yellow), 59,61,64 (crust)
 -- Run: wallust theme ~/.config/wallust/themes/golden-hour.json
 --       then ~/.config/wallust/apply.sh
 -- ──────────────────────────────────────────────────────────
@@ -67,8 +67,8 @@ hl.config({
     gaps_out    = 5,
     border_size = 1,
     col         = {
-      active_border   = { colors = { "rgba(140,133,84, 1)", "rgba(140,133,84, 1)" }, angle = 45 },
-      inactive_border = "rgba(73,78,80, 0.67)",
+      active_border   = { colors = { "rgba(48,106,152, 1)", "rgba(48,106,152, 1)" }, angle = 45 },
+      inactive_border = "rgba(59,61,64, 0.67)",
     },
     layout      = "dwindle",
   },
