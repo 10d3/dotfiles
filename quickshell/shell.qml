@@ -69,6 +69,14 @@ ShellRoot {
             }
         }
 
+        // `quickshell ipc call status toggle` - the right-hand status panel
+        IpcHandler {
+            target: "status"
+            function toggle(): void {
+                panel.toggleStatus();
+            }
+        }
+
         // Fixed window: the pill grows inside it, so nothing ever resizes/moves.
         implicitHeight: 960
         // Reserve the bar only; the drawer overlays windows instead of pushing them.
