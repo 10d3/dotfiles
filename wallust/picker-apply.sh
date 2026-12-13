@@ -27,4 +27,7 @@ if [[ -f "$PROFILE_MAP" ]]; then
     done < "$PROFILE_MAP"
 fi
 
+# generate the lock screen's subject cutout in the background (rembg is slow)
+setsid "${HOME}/.config/quickshell/lock-cutout.sh" "$img" >/dev/null 2>&1 &
+
 exec "${WALLUST_DIR}/profile-apply.sh" "$PROFILE" "$img"
