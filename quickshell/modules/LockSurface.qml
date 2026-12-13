@@ -76,10 +76,23 @@ Item {
         width: 260
         height: 48
         radius: 24
-        color: "#40000000"
+        color: "#73000000"
+        border.width: 1
+        border.color: "#33ffffff"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 80
+
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Password"
+            color: "#80ffffff"
+            font.pixelSize: 16
+            font.family: "JetBrainsMono Nerd Font"
+            visible: pw.text.length === 0
+        }
 
         TextInput {
             id: pw
