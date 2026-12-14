@@ -1,0 +1,14 @@
+[Unit]
+Description=wireproxy WireGuard HTTP proxy (for Mochy)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=%h/.local/share/wireproxy/wg.conf
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wireproxy -c %h/.local/share/wireproxy/wireproxy.conf
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

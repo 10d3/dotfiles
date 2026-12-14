@@ -1,6 +1,6 @@
 -- ── wallust template for Hyprland ────────────────────────
 -- Slot mapping: see templates/waybar.css header
--- Colors used: 100,100,100 (yellow), 60,60,60 (crust)
+-- Colors used: 48,106,152 (yellow), 59,61,64 (crust)
 -- Run: wallust theme ~/.config/wallust/themes/golden-hour.json
 --       then ~/.config/wallust/apply.sh
 -- ──────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ hl.env("XDG_DATA_DIRS",
 
 local mainMod       = "SUPER"
 local terminal      = "ghostty"
-local fileManager   = "dolphin"
+local fileManager   = "thunar"
 local menu          = "quickshell ipc call launcher toggle"
 
 -------------------
@@ -46,7 +46,7 @@ local menu          = "quickshell ipc call launcher toggle"
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("quickshell")
-  hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+  hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
   -- awww-daemon runs as a systemd --user service (auto-restarts + re-applies wallpaper)
   hl.exec_cmd("hypridle")
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Amber 24")
@@ -66,8 +66,8 @@ hl.config({
     gaps_out    = 5,
     border_size = 1,
     col         = {
-      active_border   = { colors = { "rgba(100,100,100, 1)", "rgba(100,100,100, 1)" }, angle = 45 },
-      inactive_border = "rgba(60,60,60, 0.67)",
+      active_border   = { colors = { "rgba(48,106,152, 1)", "rgba(48,106,152, 1)" }, angle = 45 },
+      inactive_border = "rgba(59,61,64, 0.67)",
     },
     layout      = "dwindle",
   },

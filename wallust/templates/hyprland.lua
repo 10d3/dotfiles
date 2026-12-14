@@ -37,7 +37,7 @@ hl.env("XDG_DATA_DIRS",
 
 local mainMod       = "SUPER"
 local terminal      = "ghostty"
-local fileManager   = "dolphin"
+local fileManager   = "thunar"
 local menu          = "quickshell ipc call launcher toggle"
 
 -------------------
@@ -46,7 +46,7 @@ local menu          = "quickshell ipc call launcher toggle"
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("quickshell")
-  hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+  hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
   -- awww-daemon runs as a systemd --user service (auto-restarts + re-applies wallpaper)
   hl.exec_cmd("hypridle")
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Amber 24")

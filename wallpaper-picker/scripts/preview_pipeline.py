@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import contextlib
+import http.client
 import json
 import os
 import shutil
@@ -67,8 +68,10 @@ def image_dimensions(data: bytes, content_type: str = "") -> tuple[str, int, int
             0xCD, 0xCE, 0xCF,
         }
         while offset < len(data):
-            while offset < len(data) and data[offset] != 0xFF:
-                offset += 1
+            ff = data.find(b"\xff", offset)
+            if ff == -1:
+                break
+            offset = ff + 1
             while offset < len(data) and data[offset] == 0xFF:
                 offset += 1
             if offset >= len(data):
@@ -144,6 +147,7 @@ def fetch_image_bytes(
             data = response.read(max_bytes + 1)
     except (
         urllib.error.URLError,
+        http.client.HTTPException,
         TimeoutError,
         OSError,
         CandidateRejected,
@@ -154,13 +158,14 @@ def fetch_image_bytes(
     return data, content_type
 
 
-def _write_atomic(path: Path, data: bytes) -> None:
+def _write_atomic(path: Path, data: bytes, *, sync: bool = True) -> None:
     temp = path.with_name(f".{path.name}.{os.getpid()}.{time.monotonic_ns()}.tmp")
     try:
         with temp.open("xb") as handle:
             handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
+            if sync:
+                handle.flush()
+                os.fsync(handle.fileno())
         os.replace(temp, path)
     finally:
         with contextlib.suppress(FileNotFoundError):
@@ -182,7 +187,9 @@ def _download_one_preview(
             MAX_PREVIEW_BYTES,
         )
         validate_image_bytes(data, content_type)
-        _write_atomic(previews / candidate.file_name, data)
+        # Staging previews live in an unpublished temp generation directory;
+        # atomic rename protects integrity without per-thumbnail fsync stalls.
+        _write_atomic(previews / candidate.file_name, data, sync=False)
         return index, candidate
     except (SearchError, OSError):
         return None
@@ -195,39 +202,62 @@ def download_ranked_previews(
     *,
     layout: CacheLayout | None = None,
     request_id: int | None = None,
-    fetcher: Any = fetch_image_bytes,
+    fetcher: Any = None,
     stats: dict[str, int] | None = None,
 ) -> list[Candidate]:
-    """Download bounded ranked waves until enough previews validate."""
+    """Stream ranked preview downloads through one persistent worker pool."""
+    if not ranked or config.result_limit <= 0:
+        return []
+    if fetcher is None:
+        fetcher = fetch_image_bytes
+
+    if layout is not None and request_id is not None:
+        if not core.is_authoritative(layout, request_id):
+            raise StaleRequest("Search became stale during preview generation.")
+
+    limit = min(config.result_limit, len(ranked))
     selected: list[tuple[int, Candidate]] = []
     deadline = time.monotonic() + config.total_timeout
+    next_index = limit
+    abort_wait = False
 
-    for start in range(0, len(ranked), config.jobs):
-        if len(selected) >= config.result_limit:
-            break
-        if layout is not None and request_id is not None:
-            if not core.is_authoritative(layout, request_id):
-                raise StaleRequest("Search became stale during preview generation.")
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return []
 
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            break
-        wave = list(enumerate(ranked[start:start + config.jobs], start=start))
-        with concurrent.futures.ThreadPoolExecutor(
-            max_workers=min(config.jobs, len(wave))
-        ) as executor:
-            futures = [
-                executor.submit(
-                    _download_one_preview,
-                    index,
-                    candidate,
-                    previews,
-                    min(config.connect_timeout, remaining),
-                    fetcher,
-                )
-                for index, candidate in wave
-            ]
-            for future in concurrent.futures.as_completed(futures):
+    executor = concurrent.futures.ThreadPoolExecutor(
+        max_workers=min(config.jobs, len(ranked))
+    )
+    pending: dict[concurrent.futures.Future[tuple[int, Candidate] | None], int] = {}
+    try:
+        for index in range(limit):
+            fut = executor.submit(
+                _download_one_preview,
+                index,
+                ranked[index],
+                previews,
+                min(config.connect_timeout, remaining),
+                fetcher,
+            )
+            pending[fut] = index
+
+        while pending:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                abort_wait = True
+                break
+
+            done, _ = concurrent.futures.wait(
+                pending,
+                timeout=remaining,
+                return_when=concurrent.futures.FIRST_COMPLETED,
+            )
+            if not done:
+                abort_wait = True
+                break
+
+            for future in done:
+                pending.pop(future, None)
                 result = future.result()
                 if stats is not None:
                     stats["attempted"] = stats.get("attempted", 0) + 1
@@ -235,17 +265,52 @@ def download_ranked_previews(
                     selected.append(result)
                     if stats is not None:
                         stats["succeeded"] = stats.get("succeeded", 0) + 1
-                elif stats is not None:
-                    stats["failed"] = stats.get("failed", 0) + 1
+                else:
+                    if stats is not None:
+                        stats["failed"] = stats.get("failed", 0) + 1
+                    rem = deadline - time.monotonic()
+                    if (
+                        len(selected) + len(pending) < limit
+                        and next_index < len(ranked)
+                        and rem > 0
+                    ):
+                        if (
+                            layout is not None
+                            and request_id is not None
+                            and not core.is_authoritative(layout, request_id)
+                        ):
+                            abort_wait = True
+                            raise StaleRequest(
+                                "Search became stale during preview generation."
+                            )
+                        nxt = executor.submit(
+                            _download_one_preview,
+                            next_index,
+                            ranked[next_index],
+                            previews,
+                            min(config.connect_timeout, rem),
+                            fetcher,
+                        )
+                        pending[nxt] = next_index
+                        next_index += 1
 
-        selected.sort(key=lambda item: item[0])
+            if layout is not None and request_id is not None:
+                if not core.is_authoritative(layout, request_id):
+                    abort_wait = True
+                    raise StaleRequest("Search became stale during preview generation.")
+    finally:
+        for fut in pending:
+            fut.cancel()
+        executor.shutdown(wait=not abort_wait, cancel_futures=True)
 
+    selected.sort(key=lambda item: item[0])
     chosen = selected[: config.result_limit]
-    chosen_names = {candidate.file_name for _, candidate in chosen}
-    for path in previews.iterdir():
-        if path.is_file() and path.name not in chosen_names:
-            with contextlib.suppress(OSError):
-                path.unlink()
+    if len(selected) > config.result_limit:
+        chosen_names = {candidate.file_name for _, candidate in chosen}
+        for path in previews.iterdir():
+            if path.is_file() and path.name not in chosen_names:
+                with contextlib.suppress(OSError):
+                    path.unlink()
     return [candidate for _, candidate in chosen]
 
 
@@ -344,9 +409,11 @@ def download_full_wallpaper(
     destination: Path,
     *,
     timeout: float = core.DEFAULT_TOTAL_TIMEOUT,
-    fetcher: Any = fetch_image_bytes,
+    fetcher: Any = None,
 ) -> Path:
     """Download one selected full-resolution wallpaper atomically."""
+    if fetcher is None:
+        fetcher = fetch_image_bytes
     url = resolve_download_url(map_path, file_name)
     destination.parent.mkdir(parents=True, exist_ok=True)
     data, content_type = fetcher(url, "full", timeout, MAX_FULL_BYTES)

@@ -1,62 +1,66 @@
 .pragma library
 
+const INV_REF_WIDTH = 1.0 / 1920.0;
+const SCALE_EXPONENT = 0.85;
+const MIN_SCALE = 0.35;
+
+let _cachedWidth = -1;
+let _cachedScale = 1.0;
+
 function getScale(mw) {
-    if (mw <= 0) return 1.0;
-    let r = mw / 1920.0;
-    
-    if (r <= 1.0) {
-        return Math.max(0.35, Math.pow(r, 0.85));
-    } else {
-        // SCALING UP:
-        // Kept at 0.85 so it still looks good on 4K.
-        return Math.pow(r, 0.85);
-    }
+    if (!(mw > 0)) return 1.0;
+    if (mw === _cachedWidth) return _cachedScale;
+
+    const scaled = Math.pow(mw * INV_REF_WIDTH, SCALE_EXPONENT);
+    const result = mw <= 1920 ? Math.max(MIN_SCALE, scaled) : scaled;
+    _cachedWidth = mw;
+    _cachedScale = result;
+    return result;
 }
 
-// Helper to easily round scaled values
 function s(val, scale) {
     return Math.round(val * scale);
 }
 
-// Centralized registry for all widget dimensions and positional mathematics.
+// Static specification descriptors — computed lazily for only the requested widget
+// instead of allocating and scaling every widget entry per lookup.
+const LAYOUT_SPECS = {
+    battery:   { w: 480,  h: 760, xMode: "right",  xOff: 500, yMode: "top",    yOff: 70, comp: "battery/BatteryPopup.qml" },
+    volume:    { w: 480,  h: 760, xMode: "right",  xOff: 500, yMode: "top",    yOff: 70, comp: "volume/VolumePopup.qml" },
+    calendar:  { w: 1450, h: 750, xMode: "center", xOff: 0,   yMode: "top",    yOff: 70, comp: "calendar/CalendarPopup.qml" },
+    music:     { w: 700,  h: 620, xMode: "left",   xOff: 12,  yMode: "top",    yOff: 70, comp: "music/MusicPopup.qml" },
+    network:   { w: 900,  h: 700, xMode: "right",  xOff: 920, yMode: "top",    yOff: 70, comp: "network/NetworkPopup.qml" },
+    stewart:   { w: 800,  h: 600, xMode: "center", xOff: 0,   yMode: "center", yOff: 0,  comp: "stewart/stewart.qml" },
+    monitors:  { w: 850,  h: 580, xMode: "center", xOff: 0,   yMode: "center", yOff: 0,  comp: "monitors/MonitorPopup.qml" },
+    focustime: { w: 900,  h: 720, xMode: "center", xOff: 0,   yMode: "center", yOff: 0,  comp: "focustime/FocusTimePopup.qml" },
+    guide:     { w: 1200, h: 750, xMode: "center", xOff: 0,   yMode: "center", yOff: 0,  comp: "guide/GuidePopup.qml" },
+    wallpaper: { w: 0,    h: 650, xMode: "full",   xOff: 0,   yMode: "center", yOff: 0,  comp: "wallpaper/WallpaperPicker.qml" }
+};
+
+// Centralized layout calculator for widget geometry and monitor offsets.
 function getLayout(name, mx, my, mw, mh) {
-    let scale = getScale(mw);
+    if (name === "hidden") {
+        const rx = -5000 - mx;
+        const ry = -5000 - my;
+        return { w: 1, h: 1, rx: rx, ry: ry, x: mx + rx, y: my + ry, comp: "" };
+    }
 
-    let base = {
-        // Right-aligned: pinned 20px from the right edge dynamically
-        // Note on rx: The 500 represents the 480 base width + 20 margin. 
-        "battery":   { w: s(480, scale), h: s(760, scale), rx: mw - s(500, scale), ry: s(70, scale), comp: "battery/BatteryPopup.qml" },
-        "volume":    { w: s(480, scale), h: s(760, scale), rx: mw - s(500, scale), ry: s(70, scale), comp: "volume/VolumePopup.qml" },
-        
-        // Centered horizontally dynamically based on current screen width
-        "calendar":  { w: s(1450, scale), h: s(750, scale), rx: Math.floor((mw/2)-(s(1450, scale)/2)), ry: s(70, scale), comp: "calendar/CalendarPopup.qml" },
-        
-        // Left-aligned: pinned 12px from the left edge
-        "music":     { w: s(700, scale), h: s(620, scale), rx: s(12, scale), ry: s(70, scale), comp: "music/MusicPopup.qml" },
-        
-        // Right-aligned: pinned 20px from the right edge dynamically (Width: 900 + 20 margin = 920)
-        "network":   { w: s(900, scale), h: s(700, scale), rx: mw - s(920, scale), ry: s(70, scale), comp: "network/NetworkPopup.qml" },
-        
-        // Centered both horizontally and vertically
-        "stewart":   { w: s(800, scale), h: s(600, scale), rx: Math.floor((mw/2)-(s(800, scale)/2)), ry: Math.floor((mh/2)-(s(600, scale)/2)), comp: "stewart/stewart.qml" },
-        "monitors":  { w: s(850, scale), h: s(580, scale), rx: Math.floor((mw/2)-(s(850, scale)/2)), ry: Math.floor((mh/2)-(s(580, scale)/2)), comp: "monitors/MonitorPopup.qml" },
-        "focustime": { w: s(900, scale), h: s(720, scale), rx: Math.floor((mw/2)-(s(900, scale)/2)), ry: Math.floor((mh/2)-(s(720, scale)/2)), comp: "focustime/FocusTimePopup.qml" },
-        
-        // Guide Popup (Centered)
-        "guide":     { w: s(1200, scale), h: s(750, scale), rx: Math.floor((mw/2)-(s(1200, scale)/2)), ry: Math.floor((mh/2)-(s(750, scale)/2)), comp: "guide/GuidePopup.qml" },
+    const spec = LAYOUT_SPECS[name];
+    if (!spec) return null;
 
-        // Full width, centered vertically
-        "wallpaper": { w: mw, h: s(650, scale), rx: 0, ry: Math.floor((mh/2)-(s(650, scale)/2)), comp: "wallpaper/WallpaperPicker.qml" },
-        
-        "hidden":    { w: 1, h: 1, rx: -5000 - mx, ry: -5000 - my, comp: "" } 
-    };
+    const scale = getScale(mw);
+    const w = spec.xMode === "full" ? mw : Math.round(spec.w * scale);
+    const h = Math.round(spec.h * scale);
 
-    if (!base[name]) return null;
-    
-    let t = base[name];
-    // Calculate final absolute coordinates based on active monitor offset
-    t.x = mx + t.rx;
-    t.y = my + t.ry;
-    
-    return t;
+    let rx;
+    if (spec.xMode === "full")        rx = 0;
+    else if (spec.xMode === "left")   rx = Math.round(spec.xOff * scale);
+    else if (spec.xMode === "right")  rx = mw - Math.round(spec.xOff * scale);
+    else                              rx = Math.floor((mw * 0.5) - (w * 0.5));
+
+    const ry = spec.yMode === "top"
+        ? Math.round(spec.yOff * scale)
+        : Math.floor((mh * 0.5) - (h * 0.5));
+
+    return { w: w, h: h, rx: rx, ry: ry, x: mx + rx, y: my + ry, comp: spec.comp };
 }

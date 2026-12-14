@@ -9,8 +9,10 @@ ranking and cache publication into testable production functions.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import contextlib
 import fcntl
+import http.client
 import ipaddress
 import json
 import math
@@ -22,10 +24,12 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
@@ -508,8 +512,9 @@ def invalidate_requests(layout: CacheLayout) -> int:
 
 
 def is_authoritative(layout: CacheLayout, request_id: int) -> bool:
-    with publication_lock(layout):
-        return _read_request_id(layout.authority) == request_id
+    # `claim_request` updates `layout.authority` atomically via `os.replace`,
+    # so readers observe a complete request ID without contending on flock.
+    return _read_request_id(layout.authority) == request_id
 
 
 def _atomic_write_text(path: Path, content: str) -> None:
@@ -520,6 +525,37 @@ def _atomic_write_text(path: Path, content: str) -> None:
         handle.flush()
         os.fsync(handle.fileno())
     os.replace(temp, path)
+
+
+_ALLOWED_HOSTS_BY_PURPOSE = {
+    "api": API_HOSTS,
+    "full": FULL_IMAGE_HOSTS,
+    "preview": PREVIEW_HOSTS,
+}
+_REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+_SSL_CONTEXT_LOCK = threading.Lock()
+_SHARED_SSL_CONTEXT: ssl.SSLContext | None = None
+_THREAD_STATE = threading.local()
+_PROXY_OPENER_CACHE: dict[str, urllib.request.OpenerDirector] = {}
+
+
+def _get_ssl_context() -> ssl.SSLContext:
+    global _SHARED_SSL_CONTEXT
+    ctx = _SHARED_SSL_CONTEXT
+    if ctx is None:
+        with _SSL_CONTEXT_LOCK:
+            ctx = _SHARED_SSL_CONTEXT
+            if ctx is None:
+                ctx = ssl.create_default_context()
+                _SHARED_SSL_CONTEXT = ctx
+    return ctx
+
+
+def _has_https_proxy() -> bool:
+    return any(
+        os.environ.get(key)
+        for key in ("https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY")
+    )
 
 
 def validate_url(url: str, purpose: str) -> str:
@@ -542,23 +578,21 @@ def validate_url(url: str, purpose: str) -> str:
     host = (parsed.hostname or "").rstrip(".").lower()
     if not host:
         raise CandidateRejected("URL host is missing.")
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        address = None
-    if address is not None and (
-        address.is_private
-        or address.is_loopback
-        or address.is_link_local
-        or address.is_reserved
-    ):
-        raise CandidateRejected("Private or local network URLs are not allowed.")
+    # Check IP literals only when needed so valid DNS hostnames avoid raising ValueError.
+    if ":" in host or host[0].isdigit():
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+        if address is not None and (
+            address.is_private
+            or address.is_loopback
+            or address.is_link_local
+            or address.is_reserved
+        ):
+            raise CandidateRejected("Private or local network URLs are not allowed.")
 
-    allowed_hosts = {
-        "api": API_HOSTS,
-        "full": FULL_IMAGE_HOSTS,
-        "preview": PREVIEW_HOSTS,
-    }.get(purpose)
+    allowed_hosts = _ALLOWED_HOSTS_BY_PURPOSE.get(purpose)
     if allowed_hosts is None or host not in allowed_hosts:
         raise CandidateRejected(f"Unexpected {purpose} URL host.")
 
@@ -585,9 +619,86 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _open_url(url: str, purpose: str, timeout: float):
-    validated = validate_url(url, purpose)
-    opener = urllib.request.build_opener(SafeRedirectHandler(purpose))
+class _PooledHTTPResponse:
+    """File-like HTTPS response wrapper returning clean keep-alive connections to a thread pool."""
+
+    def __init__(
+        self,
+        pool: dict[tuple[str, int, str], http.client.HTTPSConnection],
+        key: tuple[str, int, str],
+        conn: http.client.HTTPSConnection,
+        resp: http.client.HTTPResponse,
+        url: str,
+    ) -> None:
+        self._pool = pool
+        self._key = key
+        self._conn = conn
+        self._resp = resp
+        self._url = url
+        self._closed = False
+        self._eof = False
+        self.headers = resp.headers
+        self.status = resp.status
+        encoding = str(resp.headers.get("Content-Encoding", "")).lower()
+        self._decomp = zlib.decompressobj(16 + zlib.MAX_WBITS) if "gzip" in encoding else None
+
+    def geturl(self) -> str:
+        return self._url
+
+    def read(self, amt: int = -1) -> bytes:
+        raw = self._resp.read(amt if amt >= 0 else None)
+        if amt < 0 or raw == b"" or self._resp.isclosed():
+            self._eof = True
+        if self._decomp is None:
+            return raw
+        try:
+            out = self._decomp.decompress(raw)
+            if self._eof:
+                out += self._decomp.flush()
+            return out
+        except zlib.error as exc:
+            self._eof = False
+            raise CandidateRejected(f"Corrupt gzip response: {exc}") from exc
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        reusable = self._eof and not self._resp.will_close
+        try:
+            self._resp.close()
+        finally:
+            if reusable and self._pool.get(self._key) is None:
+                self._pool[self._key] = self._conn
+            elif not reusable:
+                with contextlib.suppress(Exception):
+                    self._conn.close()
+
+    def __enter__(self) -> "_PooledHTTPResponse":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        if exc_type is not None:
+            self._eof = False
+        self.close()
+
+
+def _thread_pool_map() -> dict[tuple[str, int, str], http.client.HTTPSConnection]:
+    conns = getattr(_THREAD_STATE, "conns", None)
+    if conns is None:
+        conns = {}
+        _THREAD_STATE.conns = conns
+    return conns
+
+
+def _proxy_open(validated: str, purpose: str, timeout: float):
+    opener = _PROXY_OPENER_CACHE.get(purpose)
+    if opener is None:
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPSHandler(context=_get_ssl_context()),
+            SafeRedirectHandler(purpose),
+        )
+        _PROXY_OPENER_CACHE[purpose] = opener
     request = urllib.request.Request(
         validated,
         headers={
@@ -598,6 +709,104 @@ def _open_url(url: str, purpose: str, timeout: float):
     response = opener.open(request, timeout=timeout)
     validate_url(response.geturl(), purpose)
     return response
+
+
+def _open_url(url: str, purpose: str, timeout: float):
+    current_url = validate_url(url, purpose)
+    if _has_https_proxy():
+        return _proxy_open(current_url, purpose, timeout)
+
+    pool = _thread_pool_map()
+    ssl_ctx = _get_ssl_context()
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json" if purpose == "api" else "image/*",
+        "Connection": "keep-alive",
+    }
+    if purpose == "api":
+        headers["Accept-Encoding"] = "gzip"
+
+    seen_urls: dict[str, int] = {current_url: 1}
+    redirects = 0
+
+    while True:
+        parsed = urllib.parse.urlsplit(current_url)
+        host = (parsed.hostname or "").rstrip(".").lower()
+        port = parsed.port or 443
+        target = urllib.parse.urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+        key = (host, port, purpose)
+
+        for attempt in range(2):
+            conn = pool.pop(key, None)
+            reused = conn is not None
+            if conn is None:
+                conn = http.client.HTTPSConnection(
+                    host, port, timeout=timeout, context=ssl_ctx
+                )
+            else:
+                conn.timeout = timeout
+                if conn.sock is not None:
+                    with contextlib.suppress(OSError):
+                        conn.sock.settimeout(timeout)
+
+            try:
+                conn.request("GET", target, headers=headers)
+                resp = conn.getresponse()
+                break
+            except (
+                http.client.HTTPException,
+                ConnectionResetError,
+                BrokenPipeError,
+                EOFError,
+            ) as exc:
+                with contextlib.suppress(Exception):
+                    conn.close()
+                if reused and attempt == 0:
+                    continue
+                raise urllib.error.URLError(exc) from exc
+            except OSError:
+                with contextlib.suppress(Exception):
+                    conn.close()
+                raise
+
+        if resp.status in _REDIRECT_STATUSES:
+            location = resp.getheader("Location")
+            if location:
+                redirects += 1
+                with contextlib.suppress(Exception):
+                    resp.read(65536)
+                reusable = not resp.will_close
+                resp.close()
+                if reusable and pool.get(key) is None:
+                    pool[key] = conn
+                else:
+                    with contextlib.suppress(Exception):
+                        conn.close()
+
+                if redirects > 3:
+                    raise urllib.error.HTTPError(
+                        current_url, resp.status, "Too many redirects", resp.headers, None
+                    )
+                next_url = validate_url(urllib.parse.urljoin(current_url, location), purpose)
+                count = seen_urls.get(next_url, 0) + 1
+                if count > 2:
+                    raise urllib.error.HTTPError(
+                        current_url, resp.status, "Redirect loop detected", resp.headers, None
+                    )
+                seen_urls[next_url] = count
+                current_url = next_url
+                continue
+
+        if resp.status >= 400:
+            err_headers = resp.headers
+            status = resp.status
+            reason = resp.reason
+            with contextlib.suppress(Exception):
+                resp.close()
+                conn.close()
+            raise urllib.error.HTTPError(current_url, status, reason, err_headers, None)
+
+        return _PooledHTTPResponse(pool, key, conn, resp, current_url)
 
 
 def _classify_provider_error(exc: BaseException) -> SearchError:
@@ -685,6 +894,7 @@ def _request_json(
             return parsed
         except (
             urllib.error.URLError,
+            http.client.HTTPException,
             TimeoutError,
             OSError,
             UnicodeDecodeError,
@@ -748,20 +958,35 @@ def retrieve_payloads(
     query: str,
     config: RuntimeConfig,
 ) -> dict[str, dict[str, Any]]:
-    payloads: dict[str, dict[str, Any]] = {}
+    requests = build_strategy_requests(query, config)
+    if not requests:
+        return {}
     deadline = time.monotonic() + config.total_timeout
+    results: dict[str, dict[str, Any]] = {}
+    errors: dict[str, BaseException] = {}
 
-    for name, url in build_strategy_requests(query, config):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise SearchError("Wallhaven candidate retrieval timed out.")
-        payloads[name] = _request_json(
-            url,
-            connect_timeout=min(config.connect_timeout, remaining),
-            total_timeout=remaining,
-            retries=config.retries,
-        )
-    return payloads
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(requests)) as executor:
+        future_map = {
+            executor.submit(
+                _request_json,
+                url,
+                connect_timeout=min(config.connect_timeout, config.total_timeout),
+                total_timeout=max(0.1, deadline - time.monotonic()),
+                retries=config.retries,
+            ): name
+            for name, url in requests
+        }
+        for future in concurrent.futures.as_completed(future_map):
+            name = future_map[future]
+            try:
+                results[name] = future.result()
+            except BaseException as exc:
+                errors[name] = exc
+
+    for name, _ in requests:
+        if name in errors:
+            raise errors[name]
+    return {name: results[name] for name, _ in requests}
 
 
 def _safe_filename(wallpaper_id: str, full_url: str) -> str:
@@ -776,6 +1001,8 @@ def normalize_candidate(
     strategy: str,
     position: int,
     config: RuntimeConfig,
+    *,
+    score: bool = True,
 ) -> Candidate:
     wallpaper_id = str(raw.get("id") or "").strip()
     if not ID_PATTERN.fullmatch(wallpaper_id):
@@ -813,10 +1040,14 @@ def normalize_candidate(
         raise CandidateRejected("Wallpaper aspect ratio is outside the allowed range.")
 
     file_size = _optional_nonnegative_int(raw.get("file_size"))
-    if raw.get("file_size") is not None and file_size is None:
-        file_size = None
     if file_size == 0:
         raise CandidateRejected("Wallpaper file size is invalid.")
+    if file_size is not None:
+        bytes_per_pixel = file_size / (width * height)
+        if bytes_per_pixel < 0.005 or bytes_per_pixel > 10.0:
+            raise CandidateRejected(
+                "Wallpaper file size is unreasonable for its resolution."
+            )
 
     candidate = Candidate(
         wallpaper_id=wallpaper_id,
@@ -831,7 +1062,8 @@ def normalize_candidate(
         sources={strategy: position},
         ratio_error=ratio_error,
     )
-    _score_candidate(candidate, config)
+    if score:
+        _score_candidate(candidate, config)
     return candidate
 
 
@@ -934,14 +1166,21 @@ def _intrinsic_preference(candidate: Candidate) -> tuple[Any, ...]:
     )
 
 
-def _merge_candidate(existing: Candidate, incoming: Candidate, config: RuntimeConfig) -> Candidate:
+def _merge_candidate(
+    existing: Candidate,
+    incoming: Candidate,
+    config: RuntimeConfig,
+    *,
+    score: bool = True,
+) -> Candidate:
     merged_sources = dict(existing.sources)
     for source, position in incoming.sources.items():
         merged_sources[source] = min(position, merged_sources.get(source, position))
 
     preferred = max((existing, incoming), key=_intrinsic_preference)
     preferred.sources = merged_sources
-    _score_candidate(preferred, config)
+    if score:
+        _score_candidate(preferred, config)
     return preferred
 
 
@@ -961,7 +1200,7 @@ def rank_payloads(
                 continue
             try:
                 normalized.append(
-                    normalize_candidate(raw, strategy, position, config)
+                    normalize_candidate(raw, strategy, position, config, score=False)
                 )
             except CandidateRejected:
                 continue
@@ -993,7 +1232,7 @@ def rank_payloads(
 
         if duplicate_indexes:
             index = min(duplicate_indexes)
-            merged = _merge_candidate(unique[index], candidate, config)
+            merged = _merge_candidate(unique[index], candidate, config, score=False)
             unique[index] = merged
         else:
             index = len(unique)
@@ -1003,6 +1242,9 @@ def rank_payloads(
         by_id[current.wallpaper_id] = index
         by_full[current.full_url] = index
         by_preview[current.preview_url] = index
+
+    for candidate in unique:
+        _score_candidate(candidate, config)
 
     unique.sort(
         key=lambda candidate: (
@@ -1030,6 +1272,7 @@ def _download_preview(url: str, destination: Path, timeout: float) -> bool:
             data = response.read()
     except (
         urllib.error.URLError,
+        http.client.HTTPException,
         TimeoutError,
         OSError,
         CandidateRejected,
